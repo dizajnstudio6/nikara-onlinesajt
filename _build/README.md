@@ -20,7 +20,7 @@ The generator writes the English pages to the root, the Serbian pages to `/sr/`,
 |---|---|
 | `NIKARA_CONTACT_EMAIL` (environment variable) | Public contact email; also where forms send inquiries |
 | `linkedin` | Sara's LinkedIn URL. While empty, "Connect with Sara" leads to the contact form |
-| `founder_photo` | File name of the portrait in `assets/img/` (4:5 portrait, about 900×1125) |
+| `photos` | File names in `assets/img/` for `hero` (vertical portrait, min. 1200×1600), `founder` and `speaking`. Empty = labelled placeholder |
 | `form_endpoint` | Optional form service (e.g. Formspree). While empty, forms open a pre-filled email |
 
 ## Analytics

@@ -11,6 +11,10 @@ sys.path.insert(0, os.path.dirname(__file__))
 from content_en import EN
 from content_sr import SR
 from articles import ARTICLES, CASE_STUDIES
+from home_en import HOME_EN, PHOTO_LABELS_EN
+from home_sr import HOME_SR, PHOTO_LABELS_SR
+EN["h2"], EN["photo_labels"] = HOME_EN, PHOTO_LABELS_EN
+SR["h2"], SR["photo_labels"] = HOME_SR, PHOTO_LABELS_SR
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 ASSET_V = "20261217"
@@ -28,8 +32,9 @@ SITE = {
     # Optional form backend (e.g. a Formspree/Web3Forms endpoint) — only after approval.
     # While empty, forms open a pre-filled email to the contact address (no third-party service).
     "form_endpoint": "",
-    # Founder portrait: put the file in assets/img/ and set the name, e.g. "sara-gacevic.jpg".
-    "founder_photo": "",
+    # Authentic photos of Sara: put files in assets/img/ and set the names, e.g. "sara-hero.jpg".
+    # While empty, a clearly labelled placeholder is shown.
+    "photos": {"hero": "", "founder": "", "speaking": ""},
     "credit": ("Design Studio RS", "https://dizajnstudiors.com"),
 }
 EMAIL_PH = "[[Contact email to be confirmed]]"
@@ -100,7 +105,7 @@ def header(L, path):
 <header class="site-header" id="top">
   <div class="wrap header-inner">
     <a class="logo" href="{u(L, "/")}" aria-label="NIKARA Advisory — {e(n["home"])}">
-      <img src="/assets/img/logo-ink.png" alt="NIKARA Advisory" width="667" height="484">
+      <img src="/assets/img/logo-light.png" alt="NIKARA Advisory" width="667" height="484">
     </a>
     <nav class="site-nav" id="site-nav" aria-label="Main">
       <ul class="nav-list">{items}</ul>
@@ -196,7 +201,7 @@ def page(L, path, title, description, body, jsonld=None, noindex=False, out=None
 <meta name="theme-color" content="#1f2232">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css?v={ASSET_V}">
 <script>document.documentElement.classList.add("js")</script>
@@ -221,13 +226,15 @@ def page(L, path, title, description, body, jsonld=None, noindex=False, out=None
 
 
 # ---------------------------------------------------------------- shared blocks
-def page_hero(eyebrow, h1, lead=None, extra="", cls=""):
+def page_hero(eyebrow, h1, lead=None, extra="", cls="", photo_html="", after=""):
     lead_html = f'<p class="lead reveal">{e(lead)}</p>' if lead else ""
-    return f'''<section class="page-hero {cls}"><div class="wrap">
-  <p class="eyebrow reveal">{e(eyebrow)}</p>
+    inner = f'''<div><p class="eyebrow reveal">{e(eyebrow)}</p>
   <h1 class="reveal">{e(h1)}</h1>
-  {lead_html}{extra}
-</div></section>'''
+  {lead_html}{extra}</div>'''
+    if photo_html:
+        cls += " has-photo"
+        inner += photo_html
+    return f'<section class="page-hero {cls}"><div class="wrap">{inner}</div>{after}</section>'
 
 
 def section_head(eyebrow, title, intro=None, tag="h2"):
@@ -290,24 +297,27 @@ def industries_block(L):
     return f'''<div class="industries reveal"><h2>{e(L["industries_title"])}</h2><p>{e(L["industries_text"])}</p><ul class="chips">{chips}</ul></div>'''
 
 
+def photo(L, key, cls="", alt=None):
+    f = SITE["photos"].get(key)
+    alt = alt if alt is not None else f'{L["founder"]["name"]} — {L["founder"]["role"]}'
+    if f:
+        return f'<figure class="photo {cls}"><img src="/assets/img/{f}" alt="{e(alt)}" loading="{"eager" if key == "hero" else "lazy"}"></figure>'
+    # PLACEHOLDER until an authentic photo is provided (set SITE["photos"][key]).
+    return (f'<figure class="photo photo-ph {cls}" data-placeholder="photo-{key}">'
+            f'<img class="ph-mark" src="/assets/img/mark-light.png" alt="" width="161" height="144">'
+            f'<figcaption>{e(L["photo_labels"][key])}</figcaption></figure>')
+
+
 def portrait(L, cls=""):
-    f = L["founder"]
-    if SITE["founder_photo"]:
-        return (f'<figure class="portrait {cls} reveal"><img src="/assets/img/{SITE["founder_photo"]}" alt="{e(f["name"])} — {e(f["role"])}" '
-                f'width="900" height="1125" loading="lazy"></figure>')
-    # PLACEHOLDER: set SITE["founder_photo"] once Sara's professional portrait is provided.
-    return (f'<figure class="portrait portrait-ph {cls} reveal" data-placeholder="founder-photo">'
-            f'<img src="/assets/img/mark-light.png" alt="" width="161" height="144">'
-            f'<figcaption>{e(L["ui"]["placeholder_photo"])}</figcaption></figure>')
+    return photo(L, "founder", cls)
 
 
 def final_cta(L, title=None, text=None):
-    h = L["home"]
-    return f'''<section class="final-cta"><div class="wrap reveal">
-  <p class="eyebrow">{e(L["brand"]["secondary"])}</p>
-  <h2>{e(title or h["final_title"])}</h2>
-  <p>{e(text or h["final_text"])}</p>
-  <div class="actions">{btn(L["cta"]["objectives"], contact_url(L), "primary", "final_objectives")}{btn(L["cta"]["consult"], contact_url(L, "partnership"), "outline", "final_consultation")}</div>
+    f = L["h2"]["final"]
+    return f'''<section class="final-cta"><div class="wrap final-grid">
+  <div class="reveal"><p class="eyebrow">{e(f["eyebrow"])}</p><h2>{e(title or f["title"])}</h2></div>
+  <div class="reveal"><p>{e(text or f["text"])}</p>
+  <div class="actions">{btn(f["cta1"], contact_url(L), "primary", "final_discuss")}{btn(f["cta2"], contact_url(L, "partnership"), "outline", "final_consultation")}</div></div>
 </div></section>'''
 
 
@@ -389,76 +399,138 @@ def speaking_form(L):
 
 # ---------------------------------------------------------------- pages
 def build_home(L):
-    h, b, c = L["home"], L["brand"], L["cta"]
-    ways = "".join(f'<li class="reveal"><span class="num">{i:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(h["ways"], 1))
-    f = L["founder"]
-    partners_short = "".join(f"<li>{e(t)}</li>" for t, _ in L["partners"])
+    H, c, f = L["h2"], L["cta"], L["founder"]
+    hero, pos, dv, ch, en, fo, ex, sp, ins = (H[k] for k in ("hero", "position", "divisions", "challenges", "engage", "founder", "experience", "speaking", "insights"))
+
+    facts = "".join(f'<li><span class="num">{i:02d}</span>{e(x)}</li>' for i, x in enumerate(hero["facts"], 1))
+    ways = "".join(f'<li><span class="num">{i:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(pos["ways"], 1))
+    pos_text = "".join(f"<p>{e(x)}</p>" for x in pos["text"])
+
+    tabs, panels = "", ""
+    for i, d in enumerate(L["divisions"], 1):
+        sel = "true" if i == 1 else "false"
+        tabs += (f'<button class="div-tab" type="button" role="tab" id="tab-{d["slug"]}" aria-controls="panel-{d["slug"]}" aria-selected="{sel}"'
+                 f'{"" if i == 1 else " tabindex=\"-1\""}><span class="num">{i:02d}</span>{e(d["name"])}</button>')
+        svc = "".join(f"<li>{e(x)}</li>" for x in d["services"])
+        href = u(L, "/expertise/" + d["slug"] + "/")
+        panels += f'''<article class="div-panel" role="tabpanel" id="panel-{d["slug"]}" aria-labelledby="tab-{d["slug"]}">
+  <span class="big-num" aria-hidden="true">{i:02d}</span>
+  <span class="num">{e(L["ui"]["division"])} {i:02d}</span>
+  <h3>{e(d["name"])}</h3><p class="tagline">{e(d["tagline"])}</p>
+  <p>{e(d["intro"][0])}</p>
+  <ul class="div-services">{svc}</ul>
+  {btn(dv["cta"], href, "gold")}
+</article>'''
+
+    chs = ""
+    for i, (t, how, caps) in enumerate(ch["items"], 1):
+        links = "".join(f'<a href="{u(L, p)}">{e(n)}</a>' for n, p in caps)
+        chs += f'''<li class="challenge reveal"><span class="num">{i:02d}</span><h3>{e(t)}</h3><p>{e(how)}</p>
+<div class="cap"><span>{e(ch["capability"])}</span>{links}</div></li>'''
+
+    fpoints = "".join(f"<li><h3>{e(t)}</h3><p>{e(d)}</p></li>" for t, d in fo["points"])
+    stats = "".join(f"<li class=\"reveal\"><strong>{e(n)}</strong><p>{e(d)}</p></li>" for n, d in ex["stats"])
+    sectors = "".join(f"<li>{e(x)}</li>" for x in L["industries"])
+    formats = "".join(f"<li>{e(x)}</li>" for x in sp["formats"])
+    topics = "".join(f'<li><span class="num">{i:02d}</span>{e(t)}</li>' for i, t in enumerate(L["speaking_topics"][:6], 1))
+
+    lang_articles = sorted([a for a in ARTICLES if a["lang"] == L["lang"]], key=lambda x: x["date"], reverse=True)[:3]
+    if lang_articles:
+        teasers = "".join(f'<li class="teaser reveal"><span class="tag">{e(L["insight_categories"][a["category"]])}</span>'
+                          f'<h3><a href="{u(L, "/insights/" + a["slug"] + "/")}">{e(a["title"])}</a></h3><p>{e(a["summary"])}</p></li>' for a in lang_articles)
+        ins_intro = ""
+    else:
+        teasers = "".join(f'<li class="teaser reveal"><span class="tag">{e(ins["soon"])}</span><h3>{e(cat)}</h3></li>' for cat in L["insight_categories"])
+        ins_intro = ins["text"]
+
     body = f'''
 <section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <p class="eyebrow reveal">{e(h["eyebrow"])}</p>
-      <h1 class="reveal"><span>{e(h["h1a"])}</span> <span class="accent">{e(h["h1b"])}</span></h1>
-      <p class="lead reveal">{e(h["lead"])}</p>
-      <div class="actions reveal">{btn(c["explore"], u(L, "/expertise/"), "primary", "hero_expertise")}{btn(c["talk"], contact_url(L), "outline", "hero_talk")}</div>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow reveal">{e(hero["eyebrow"])}</p>
+        <h1 class="reveal">{e(hero["h1"])}</h1>
+        <p class="hero-sub reveal">{e(hero["sub"])}</p>
+        <p class="hero-desc reveal">{e(hero["desc"])}</p>
+        <div class="actions reveal">{btn(hero["cta1"], contact_url(L), "gold", "hero_discuss")}{btn(hero["cta2"], u(L, "/expertise/"), "ghost-light", "hero_expertise")}</div>
+      </div>
+      <div class="hero-portrait">
+        {photo(L, "hero", "reveal")}
+        <div class="hero-id"><strong>{e(f["name"])}</strong><span>{e(f["role"])}</span></div>
+      </div>
     </div>
-    <figure class="hero-media reveal">
-      <img src="/assets/img/architecture.jpg" alt="" width="1536" height="1024" fetchpriority="high">
-      <figcaption>{e(b["secondary"])}</figcaption>
-    </figure>
+    <ul class="hero-facts">{facts}</ul>
   </div>
 </section>
 
-<section class="statement"><div class="wrap reveal">
-  <p class="statement-main">{e(b["desc1"])}</p>
-  <p>{e(b["desc2"])}</p>
-  <p class="statement-sign">{e(b["desc3"])}</p>
+<section class="section"><div class="wrap">
+  <div class="position-grid">
+    <div class="reveal"><p class="eyebrow">{e(pos["eyebrow"])}</p><h2>{e(pos["title"])}</h2></div>
+    <div class="position-text reveal">{pos_text}{arrow_link(L["nav"]["about"], u(L, "/about/"))}</div>
+  </div>
+  <div class="ways reveal"><p class="ways-title">{e(pos["ways_title"])}</p><ul class="ways-list">{ways}</ul></div>
 </div></section>
 
-<section class="section ways"><div class="wrap">
-  {section_head(h["ways_eyebrow"], h["ways_title"], h["ways_intro"])}
-  <ol class="ways-list">{ways}</ol>
-</div></section>
-
-<section class="section section-tint"><div class="wrap">
-  {section_head(h["expertise_eyebrow"], h["expertise_title"], h["expertise_intro"])}
-  {divisions_index(L)}
-  <div class="section-foot">{btn(c["explore"], u(L, "/expertise/"), "outline")}</div>
-</div></section>
-
-{approach_block(L, h["approach_eyebrow"], h["approach_title"])}
-
-<section class="section section-tint"><div class="wrap">
-  {section_head(h["engage_eyebrow"], h["engage_title"], h["engage_intro"])}
-  {model_cards(L)}
-</div></section>
-
-<section class="section"><div class="wrap split">
-  {section_head(h["partners_eyebrow"], h["partners_title"])}
-  <div class="reveal"><ul class="plain-list cols-2">{partners_short}</ul>
-  <p class="note">{e(L["industries_text"])}</p>
-  {arrow_link(L["nav"]["partners"], u(L, "/partners/"))}</div>
-</div></section>
-
-<section class="section founder-teaser section-tint"><div class="wrap founder-grid">
-  {portrait(L)}
-  <div class="reveal">
-    <p class="eyebrow">{e(h["founder_eyebrow"])}</p>
-    <h2>{e(f["name"])}</h2>
-    <p class="role">{e(f["role"])} · {e(f["positioning"])}</p>
-    <p>{e(f["bio"][1])}</p>
-    <p>{e(f["bio"][2])}</p>
-    <div class="actions">{btn(c["engagement_sara"], contact_url(L, "partnership"), "primary")}{arrow_link(L["ui"]["learn_more"], u(L, "/founder/"))}</div>
+<section class="section sec-midnight" id="divisions"><div class="wrap">
+  {section_head(dv["eyebrow"], dv["title"])}
+  <div class="div-tabs reveal" data-tabs>
+    <div class="div-tablist" role="tablist" aria-label="{e(dv["eyebrow"])}">{tabs}</div>
+    <div class="div-panels">{panels}</div>
   </div>
 </div></section>
 
-<section class="speaking-band"><div class="wrap speaking-band-inner reveal">
-  <div><p class="eyebrow">{e(h["speaking_eyebrow"])}</p><h2>{e(h["speaking_title"])}</h2></div>
-  <div><p>{e(h["speaking_text"])}</p>{btn(c["speaking"], u(L, "/speaking/") + "#book", "light", "home_speaking")}</div>
+<section class="section sec-white"><div class="wrap">
+  {section_head(ch["eyebrow"], ch["title"], ch["intro"])}
+  <ol class="challenges">{chs}</ol>
+</div></section>
+
+<section class="section sec-charcoal"><div class="wrap">
+  {section_head(en["eyebrow"], en["title"], en["intro"])}
+  {model_cards(L)}
+</div></section>
+
+<section class="founder-split">
+  {photo(L, "founder", "reveal")}
+  <div class="founder-copy reveal">
+    <p class="eyebrow">{e(fo["eyebrow"])}</p>
+    <h2>{e(fo["title"])}</h2>
+    <p class="lead">{e(fo["lead"])}</p>
+    <ul class="fpoints">{fpoints}</ul>
+    <div class="team-box"><h3>{e(fo["team_title"])}</h3><p>{e(fo["team_text"])}</p></div>
+    <div class="actions">{btn(fo["cta1"], u(L, "/founder/"), "primary")}{btn(fo["cta2"], contact_url(L, "partnership"), "outline")}</div>
+  </div>
+</section>
+
+<section class="section sec-navy"><div class="wrap">
+  {section_head(ex["eyebrow"], ex["title"])}
+  <ul class="stats">{stats}</ul>
+  <div class="exp-foot reveal">
+    <div><h3 class="list-title">{e(ex["sectors_title"])}</h3><ul class="chips">{sectors}</ul></div>
+    <div><p class="note">{e(ex["note"])}</p>{arrow_link(ex["cases"], u(L, "/case-studies/"))}</div>
+  </div>
+</div></section>
+
+<section class="speak">
+  {photo(L, "speaking", "reveal")}
+  <div class="speak-copy reveal">
+    <p class="eyebrow">{e(sp["eyebrow"])}</p>
+    <h2>{e(sp["title"])}</h2>
+    <p>{e(sp["text"])}</p>
+    <ul class="speak-formats">{formats}</ul>
+    <h3 class="list-title">{e(sp["topics_title"])}</h3>
+    <ol class="speak-topics">{topics}</ol>
+    <div class="actions">{btn(sp["cta"], u(L, "/speaking/") + "#book", "gold", "home_speaker")}{arrow_link(sp["more"], u(L, "/speaking/"))}</div>
+  </div>
+</section>
+
+<section class="section"><div class="wrap">
+  {section_head(ins["eyebrow"], ins["title"], ins_intro or None)}
+  <ul class="insight-teasers">{teasers}</ul>
+  <div class="section-foot">{arrow_link(ins["cta"], u(L, "/insights/"))}</div>
 </div></section>
 
 {final_cta(L)}'''
-    page(L, "/", h["title"], h["description"], body)
+    page(L, "/", L["home"]["title"], L["home"]["description"], body)
 
 
 def build_about(L):
@@ -507,7 +579,7 @@ def build_expertise(L):
             ctas = btn(L["cta"]["speaking"], u(L, "/speaking/") + "#book", "primary") + arrow_link(L["nav"]["speaking"], u(L, "/speaking/"))
         else:
             ctas = btn(L["cta"]["objectives"], contact_url(L, d["inquiry"]), "primary") + arrow_link(L["nav"]["engagement"], u(L, "/engagement-models/"))
-        body = f'''{page_hero(f'{L["ui"]["division"]} {i:02d}', d["name"], d["tagline"], cls="division-hero")}
+        body = f'''{page_hero(f'{L["ui"]["division"]} {i:02d}', d["name"], d["tagline"], cls="division-hero", after=f'<span class="big-num" aria-hidden="true">{i:02d}</span>')}
 <section class="section"><div class="wrap split">
   <div class="reveal prose">{intro}<div class="actions">{ctas}</div></div>
   <div class="reveal"><h2 class="list-title">{e(L["ui"]["services"])}</h2><ol class="service-rows">{svc}</ol></div>
@@ -588,7 +660,7 @@ def build_speaking(L):
     formats = "".join(f"<li>{e(t)}</li>" for t in L["speaking_formats"])
     custom = "".join(f"<p>{e(x)}</p>" for x in p["custom_text"])
     extra = f'<div class="actions reveal">{btn(L["cta"]["speaking"], "#book", "light", "speaking_hero")}</div>'
-    body = f'''{page_hero(p["eyebrow"], p["h1"], p["lead"], extra, cls="dark")}
+    body = f'''{page_hero(p["eyebrow"], p["h1"], p["lead"], extra, cls="dark", photo_html=photo(L, "speaking", "reveal"))}
 <section class="section"><div class="wrap">
   {section_head(None, p["topics_title"])}
   <ol class="topic-grid">{topics}</ol>

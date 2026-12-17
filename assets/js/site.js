@@ -57,6 +57,31 @@
     reveals.forEach(function (el) { el.classList.add("in"); });
   }
 
+  /* ---------- division tabs (homepage) */
+  document.querySelectorAll("[data-tabs]").forEach(function (box) {
+    var tabs = Array.prototype.slice.call(box.querySelectorAll('[role="tab"]'));
+    var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute("aria-controls")); });
+    function select(i, focus) {
+      tabs.forEach(function (t, k) {
+        var on = k === i;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        panels[k].hidden = !on;
+        panels[k].classList.toggle("show", on);
+      });
+      if (focus) tabs[i].focus();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { select(i); });
+      t.addEventListener("keydown", function (ev) {
+        var k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[ev.key];
+        if (k) { ev.preventDefault(); select((i + k + tabs.length) % tabs.length, true); }
+      });
+    });
+    box.classList.add("tabs-on");
+    select(0);
+  });
+
   /* ---------- analytics-ready: forward [data-track] clicks to a dataLayer if one is installed */
   document.addEventListener("click", function (ev) {
     var el = ev.target.closest("[data-track]");
