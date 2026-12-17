@@ -1,0 +1,728 @@
+#!/usr/bin/env python3
+"""Static site generator for nikaraadvisory.com.
+
+Edit content in content_en.py / content_sr.py and site settings below, then run:
+    NIKARA_CONTACT_EMAIL=you@example.com python3 _build/build.py
+All pages are written to the repository root (English) and /sr/ (Serbian).
+GitHub Pages ignores this _build folder.
+"""
+import html, json, os, re, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from content_en import EN
+from content_sr import SR
+from articles import ARTICLES, CASE_STUDIES
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+ASSET_V = "20261217"
+
+# ---------------------------------------------------------------- site settings
+SITE = {
+    "domain": "https://nikaraadvisory.com",
+    # Public contact email: set via the NIKARA_CONTACT_EMAIL environment variable when building.
+    "email": os.environ.get("NIKARA_CONTACT_EMAIL", "").strip(),
+    "whatsapp": "+381631933510",
+    "wechat": "+381641420452",
+    # TODO: paste Sara's LinkedIn profile URL here, e.g. "https://www.linkedin.com/in/...".
+    # While empty, "Connect with Sara" links to the contact form instead.
+    "linkedin": "",
+    # Optional form backend (e.g. a Formspree/Web3Forms endpoint) — only after approval.
+    # While empty, forms open a pre-filled email to the contact address (no third-party service).
+    "form_endpoint": "",
+    # Founder portrait: put the file in assets/img/ and set the name, e.g. "sara-gacevic.jpg".
+    "founder_photo": "",
+    "credit": ("Design Studio RS", "https://dizajnstudiors.com"),
+}
+EMAIL_PH = "[[Contact email to be confirmed]]"
+
+LANGS = [EN, SR]
+OTHER = {"en": SR, "sr": EN}
+
+
+def e(s):
+    """Escape text; [[...]] becomes a visible placeholder marker."""
+    s = html.escape(str(s), quote=True)
+    return re.sub(r"\[\[(.+?)\]\]", r'<mark class="ph">\1</mark>', s)
+
+
+def email_link():
+    if SITE["email"]:
+        return f'<a href="mailto:{SITE["email"]}">{SITE["email"]}</a>'
+    return e(EMAIL_PH)
+
+
+def u(L, path):
+    return (L["prefix"] + path) if path != "/" else (L["prefix"] + "/" if L["prefix"] else "/")
+
+
+def contact_url(L, kind=None, anchor=True):
+    q = f"?type={kind}" if kind else ""
+    return u(L, "/contact/") + q + ("#inquiry" if anchor else "")
+
+
+def btn(label, href, style="primary", track=None):
+    t = f' data-track="{e(track)}"' if track else ""
+    return f'<a class="btn btn-{style}" href="{href}"{t}><span>{e(label)}</span></a>'
+
+
+def arrow_link(label, href):
+    return f'<a class="link-arrow" href="{href}">{e(label)}<span aria-hidden="true">→</span></a>'
+
+
+def linkedin_href(L):
+    return SITE["linkedin"] or contact_url(L, "partnership")
+
+
+# ---------------------------------------------------------------- layout
+def header(L, path):
+    n = L["nav"]
+    def a(p, label):
+        cur = ' aria-current="page"' if p == path else ""
+        return f'<a href="{u(L, p)}"{cur}>{e(label)}</a>'
+    def dd(key, label, items, active):
+        lis = "".join(f"<li>{a(p, l)}</li>" for p, l in items)
+        cls = " is-active" if active else ""
+        return (f'<li class="has-dd{cls}"><button class="dd-toggle" type="button" aria-expanded="false" aria-controls="dd-{key}">{e(label)}'
+                f'<svg aria-hidden="true" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>'
+                f'<ul class="dd" id="dd-{key}">{lis}</ul></li>')
+    about_items = [("/about/", n["about"]), ("/founder/", n["founder"]), ("/partners/", n["partners"]), ("/about/#approach", n["approach"])]
+    exp_items = [("/expertise/", n["expertise_all"])] + [(f"/expertise/{d['slug']}/", d["name"]) for d in L["divisions"]]
+    ins_items = [("/insights/", n["insights"]), ("/case-studies/", n["cases"])]
+    is_about = path in ("/about/", "/founder/", "/partners/")
+    items = (f'<li class="only-mobile">{a("/", n["home"])}</li>'
+             + dd("about", n["about_group"], about_items, is_about)
+             + dd("expertise", n["expertise"], exp_items, path.startswith("/expertise/"))
+             + f"<li>{a('/engagement-models/', n['engagement'])}</li>"
+             + f"<li>{a('/speaking/', n['speaking'])}</li>"
+             + dd("insights", n["insights_group"], ins_items, path in ("/insights/", "/case-studies/") or path.startswith("/insights/"))
+             + f"<li>{a('/contact/', n['contact'])}</li>")
+    other = OTHER[L["lang"]]
+    return f'''<a class="skip" href="#main">{e(n["skip"])}</a>
+<header class="site-header" id="top">
+  <div class="wrap header-inner">
+    <a class="logo" href="{u(L, "/")}" aria-label="NIKARA Advisory — {e(n["home"])}">
+      <img src="/assets/img/logo-ink.png" alt="NIKARA Advisory" width="667" height="484">
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul class="nav-list">{items}</ul>
+      <div class="nav-mobile-foot">{btn(n["cta"], contact_url(L, "partnership"), "primary", "nav_consultation")}</div>
+    </nav>
+    <div class="header-actions">
+      <a class="lang" href="{u(other, "/" if path == "/404/" else path)}" hreflang="{other["lang"]}" lang="{other["lang"]}" title="{e(other["nav"]["lang_switch"])}: {e(L["other_name"])}">{e(L["other_label"])}</a>
+      <a class="btn btn-primary btn-sm header-cta" href="{contact_url(L, "partnership")}" data-track="header_consultation"><span>{e(n["cta"])}</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="sr">{e(n["menu"])}</span><i></i><i></i></button>
+    </div>
+  </div>
+</header>'''
+
+
+def footer(L):
+    n, ui = L["nav"], L["ui"]
+    div_links = "".join(f'<li><a href="{u(L, "/expertise/" + d["slug"] + "/")}">{e(d["name"])}</a></li>' for d in L["divisions"])
+    company = [("/about/", n["about"]), ("/founder/", n["founder"]), ("/partners/", n["partners"]), ("/engagement-models/", n["engagement"]),
+               ("/speaking/", n["speaking"]), ("/insights/", n["insights"]), ("/case-studies/", n["cases"]), ("/contact/", n["contact"])]
+    comp_links = "".join(f'<li><a href="{u(L, p)}">{e(l)}</a></li>' for p, l in company)
+    wa = SITE["whatsapp"].replace("+", "")
+    li = f'<li><a href="{SITE["linkedin"]}" rel="noopener" target="_blank">LinkedIn</a></li>' if SITE["linkedin"] else ""
+    return f'''<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <img src="/assets/img/logo-light.png" alt="NIKARA Advisory" width="667" height="484">
+        <p class="footer-tag">{e(L["brand"]["tagline"])}</p>
+        <p class="footer-sub">{e(ui["footer_tagline"])}</p>
+      </div>
+      <div class="footer-col"><h2>{e(n["expertise"])}</h2><ul>{div_links}</ul></div>
+      <div class="footer-col"><h2>{e(ui["footer_company"])}</h2><ul>{comp_links}</ul></div>
+      <div class="footer-col"><h2>{e(ui["footer_contact"])}</h2><ul class="contact-list">
+        <li>{email_link()}</li>
+        <li><a href="https://wa.me/{wa}" rel="noopener" target="_blank">{e(ui["whatsapp"])} · {SITE["whatsapp"]}</a></li>
+        <li><a href="https://www.wechat.com/" class="js-wechat" rel="noopener" target="_blank">{e(ui["wechat"])} · {SITE["wechat"]}</a></li>{li}
+      </ul>
+      {btn(n["cta"], contact_url(L, "partnership"), "light", "footer_consultation")}</div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 NIKARA Advisory. {e(ui["rights"])}</p>
+      <p><a href="{u(L, "/privacy/")}">{e(ui["privacy"])}</a><span class="dot">·</span>{e(ui["credit_prefix"])} <a href="{SITE["credit"][1]}" rel="noopener" target="_blank">{SITE["credit"][0]}</a></p>
+    </div>
+  </div>
+</footer>'''
+
+
+def org_jsonld():
+    data = {"@context": "https://schema.org", "@type": "ProfessionalService", "name": "NIKARA Advisory",
+            "alternateName": "NIKARA Advisory Group", "url": SITE["domain"] + "/",
+            "logo": SITE["domain"] + "/assets/img/icon-512.png", "image": SITE["domain"] + "/assets/img/og-image.jpg",
+            "description": EN["brand"]["desc1"], "areaServed": "Worldwide",
+            "founder": {"@type": "Person", "name": "Sara Gacevic", "jobTitle": "Founder & Managing Director"},
+            "knowsLanguage": ["en", "sr"]}
+    if SITE["email"]:
+        data["email"] = SITE["email"]
+    if SITE["linkedin"]:
+        data["sameAs"] = [SITE["linkedin"]]
+    return data
+
+
+def page(L, path, title, description, body, jsonld=None, noindex=False, out=None):
+    other = OTHER[L["lang"]]
+    canonical = SITE["domain"] + u(L, path)
+    alt_en = SITE["domain"] + u(EN, path)
+    alt_sr = SITE["domain"] + u(SR, path)
+    ld = jsonld if jsonld is not None else (org_jsonld() if path == "/" else None)
+    ld_tag = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ""
+    robots = '<meta name="robots" content="noindex">\n' if noindex else ""
+    alt_tags = "" if noindex else (f'<link rel="alternate" hreflang="en" href="{alt_en}">\n'
+                                   f'<link rel="alternate" hreflang="sr" href="{alt_sr}">\n'
+                                   f'<link rel="alternate" hreflang="x-default" href="{alt_en}">')
+    doc = f'''<!DOCTYPE html>
+<html lang="{L["lang"]}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(description)}">
+{robots}<link rel="canonical" href="{canonical}">
+{alt_tags}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NIKARA Advisory">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(description)}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{SITE["domain"]}/assets/img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="{L["locale"]}">
+<meta property="og:locale:alternate" content="{other["locale"]}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f2232">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v={ASSET_V}">
+<script>document.documentElement.classList.add("js")</script>
+{ld_tag}
+</head>
+<body>
+{header(L, path)}
+<main id="main">
+{body}
+</main>
+{footer(L)}
+<script src="/assets/js/config.js?v={ASSET_V}"></script>
+<script src="/assets/js/site.js?v={ASSET_V}" defer></script>
+</body>
+</html>
+'''
+    target = out or os.path.join(ROOT, (L["prefix"] + path).lstrip("/"), "index.html")
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, "w", encoding="utf-8") as f:
+        f.write(doc)
+    return target
+
+
+# ---------------------------------------------------------------- shared blocks
+def page_hero(eyebrow, h1, lead=None, extra="", cls=""):
+    lead_html = f'<p class="lead reveal">{e(lead)}</p>' if lead else ""
+    return f'''<section class="page-hero {cls}"><div class="wrap">
+  <p class="eyebrow reveal">{e(eyebrow)}</p>
+  <h1 class="reveal">{e(h1)}</h1>
+  {lead_html}{extra}
+</div></section>'''
+
+
+def section_head(eyebrow, title, intro=None, tag="h2"):
+    i = f'<p class="section-intro">{e(intro)}</p>' if intro else ""
+    eb = f'<p class="eyebrow">{e(eyebrow)}</p>' if eyebrow else ""
+    return f'<div class="section-head reveal">{eb}<{tag}>{e(title)}</{tag}>{i}</div>'
+
+
+def approach_block(L, eyebrow, title):
+    stages = "".join(
+        f'<li class="reveal"><span class="num">{L["ui"]["stage"]} {i:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>'
+        for i, (t, d) in enumerate(L["approach"], 1))
+    return f'''<section class="section approach" id="approach"><div class="wrap">
+{section_head(eyebrow, title)}
+<ol class="stages">{stages}</ol>
+</div></section>'''
+
+
+def divisions_index(L):
+    rows = ""
+    for i, d in enumerate(L["divisions"], 1):
+        rows += f'''<li class="reveal"><a href="{u(L, "/expertise/" + d["slug"] + "/")}">
+  <span class="num">{i:02d}</span><span class="d-name">{e(d["name"])}</span><span class="d-tag">{e(d["tagline"])}</span><span class="d-arrow" aria-hidden="true">→</span></a></li>'''
+    return f'<ol class="division-index">{rows}</ol>'
+
+
+def model_cards(L, detailed=False):
+    out = ""
+    for i, m in enumerate(L["models"], 1):
+        extra = ""
+        if detailed:
+            inc = "".join(f"<li>{e(x)}</li>" for x in m["includes"])
+            extra = (f'<div class="model-meta"><div><h3 class="meta-h">{e(L["ui"]["suitable_for"])}</h3><p>{e(m["suits"])}</p></div>'
+                     f'<div><h3 class="meta-h">{e(L["ui"]["includes"])}</h3><ul class="ticks">{inc}</ul></div></div>')
+        else:
+            extra = f'<p class="suits"><strong>{e(L["ui"]["suitable_for"])}:</strong> {e(m["suits"])}</p>'
+        href = u(L, "/speaking/") + "#book" if m["inquiry"] == "speaking" else contact_url(L, m["inquiry"])
+        cta = f'<div class="model-cta">{btn(L["cta"][m["cta"]], href, "outline", "model_" + m["slug"])}</div>'
+        if detailed:
+            out += (f'<article class="model reveal" id="{m["slug"]}"><div class="model-head"><span class="num">{i:02d}</span><h2>{e(m["name"])}</h2></div>'
+                    f'<div class="model-body"><p class="model-sum">{e(m["summary"])}</p>{extra}{cta}</div></article>')
+            continue
+        out += f'''<article class="model reveal" id="{m["slug"]}">
+  <span class="num">{i:02d}</span>
+  <h3>{e(m["name"])}</h3>
+  <p>{e(m["summary"])}</p>
+  {extra}
+  {cta}
+</article>'''
+    return f'<div class="models{" models-detailed" if detailed else ""}">{out}</div>'
+
+
+def partner_grid(L):
+    items = "".join(f'<li class="reveal"><span class="num">{i:02d}</span><h2>{e(t)}</h2><p>{e(d)}</p></li>' for i, (t, d) in enumerate(L["partners"], 1))
+    return f'<ul class="partner-grid">{items}</ul>'
+
+
+def industries_block(L):
+    chips = "".join(f"<li>{e(x)}</li>" for x in L["industries"])
+    return f'''<div class="industries reveal"><h2>{e(L["industries_title"])}</h2><p>{e(L["industries_text"])}</p><ul class="chips">{chips}</ul></div>'''
+
+
+def portrait(L, cls=""):
+    f = L["founder"]
+    if SITE["founder_photo"]:
+        return (f'<figure class="portrait {cls} reveal"><img src="/assets/img/{SITE["founder_photo"]}" alt="{e(f["name"])} — {e(f["role"])}" '
+                f'width="900" height="1125" loading="lazy"></figure>')
+    # PLACEHOLDER: set SITE["founder_photo"] once Sara's professional portrait is provided.
+    return (f'<figure class="portrait portrait-ph {cls} reveal" data-placeholder="founder-photo">'
+            f'<img src="/assets/img/mark-light.png" alt="" width="161" height="144">'
+            f'<figcaption>{e(L["ui"]["placeholder_photo"])}</figcaption></figure>')
+
+
+def final_cta(L, title=None, text=None):
+    h = L["home"]
+    return f'''<section class="final-cta"><div class="wrap reveal">
+  <p class="eyebrow">{e(L["brand"]["secondary"])}</p>
+  <h2>{e(title or h["final_title"])}</h2>
+  <p>{e(text or h["final_text"])}</p>
+  <div class="actions">{btn(L["cta"]["objectives"], contact_url(L), "primary", "final_objectives")}{btn(L["cta"]["consult"], contact_url(L, "partnership"), "outline", "final_consultation")}</div>
+</div></section>'''
+
+
+def opt(values, placeholder=None):
+    o = f'<option value="">{e(placeholder)}</option>' if placeholder else ""
+    for v in values:
+        if isinstance(v, tuple):
+            o += f'<option value="{e(v[0])}">{e(v[1])}</option>'
+        else:
+            o += f"<option>{e(v)}</option>"
+    return o
+
+
+def field(id_, label, control, req=False, full=False):
+    star = ' <span class="req" aria-hidden="true">*</span>' if req else ""
+    return f'<div class="field{" full" if full else ""}"><label for="{id_}">{e(label)}{star}</label>{control}</div>'
+
+
+def consent_and_submit(L, fid, submit_label):
+    fm = L["form"]
+    return f'''<div class="field full consent"><input type="checkbox" id="{fid}-consent" name="consent" required>
+<label for="{fid}-consent">{e(fm["consent"])} <a href="{u(L, "/privacy/")}">{e(fm["consent_link"])}</a>. <span class="req" aria-hidden="true">*</span></label></div>
+<div class="hp" aria-hidden="true"><label for="{fid}-hp">Leave empty</label><input id="{fid}-hp" name="company_fax" tabindex="-1" autocomplete="off"></div>
+<div class="form-foot full"><p class="req-note"><span class="req">*</span> {e(fm["required"])}</p><button class="btn btn-primary" type="submit"><span>{e(submit_label)}</span></button></div>
+<p class="form-status full" role="status" aria-live="polite"></p>'''
+
+
+def form_messages(L):
+    fm = L["form"]
+    return (f'data-msg-success="{e(fm["success"])}" data-msg-success-api="{e(fm["success_api"])}" '
+            f'data-msg-error="{e(fm["error"])}" data-msg-invalid="{e(fm["invalid"])}" data-msg-sending="{e(fm["sending"])}"')
+
+
+def business_form(L):
+    fm = L["form"]
+    types = [(k, t) for k, t, _ in L["pathways"]]
+    interests = [d["name"] for d in L["divisions"]]
+    models = [m["name"] for m in L["models"]] + [fm["not_sure"]]
+    def i(n, t="text", ac="", req=False, ph=""):
+        return (f'<input id="bf-{n}" name="{n}" type="{t}"' + (f' autocomplete="{ac}"' if ac else "")
+                + (" required" if req else "") + (f' placeholder="{e(ph)}"' if ph else "") + ">")
+    return f'''<form class="inquiry-form" data-form="business" data-subject="{e(fm["mail_subject"])}" novalidate {form_messages(L)}>
+{field("bf-type", fm["inquiry_type"], f'<select id="bf-type" name="inquiry_type" required>{opt(types, fm["select"])}</select>', True, True)}
+{field("bf-name", fm["full_name"], i("name", ac="name", req=True), True)}
+{field("bf-company", fm["company"], i("company", ac="organization", req=True), True)}
+{field("bf-title", fm["job_title"], i("title", ac="organization-title"))}
+{field("bf-email", fm["email"], i("email", "email", "email", True), True)}
+{field("bf-country", fm["country"], i("country", ac="country-name"))}
+{field("bf-website", fm["website"], i("website", "url", "url", ph="https://"))}
+{field("bf-interest", fm["interest"], f'<select id="bf-interest" name="interest">{opt(interests + [fm["not_sure"]], fm["select"])}</select>')}
+{field("bf-model", fm["model"], f'<select id="bf-model" name="model">{opt(models, fm["select"])}</select>')}
+{field("bf-objectives", fm["objectives"], f'<textarea id="bf-objectives" name="objectives" rows="5" required placeholder="{e(fm["objectives_ph"])}"></textarea>', True, True)}
+{field("bf-budget", fm["budget"], f'<select id="bf-budget" name="budget">{opt(fm["budgets"], fm["select"])}</select>')}
+{field("bf-start", fm["start"], f'<select id="bf-start" name="start">{opt(fm["starts"], fm["select"])}</select>')}
+{field("bf-additional", fm["additional"], '<textarea id="bf-additional" name="additional" rows="3"></textarea>', False, True)}
+{consent_and_submit(L, "bf", fm["submit"])}
+</form>'''
+
+
+def speaking_form(L):
+    fm = L["form"]
+    def i(n, t="text", ac="", req=False):
+        return f'<input id="sf-{n}" name="{n}" type="{t}"' + (f' autocomplete="{ac}"' if ac else "") + (" required" if req else "") + ">"
+    return f'''<form class="inquiry-form" data-form="speaking" data-subject="{e(fm["mail_subject_speaking"])}" novalidate {form_messages(L)}>
+{field("sf-name", fm["name"], i("name", ac="name", req=True), True)}
+{field("sf-organization", fm["organization"], i("organization", ac="organization", req=True), True)}
+{field("sf-email", fm["email"], i("email", "email", "email", True), True)}
+{field("sf-event", fm["event_type"], f'<select id="sf-event" name="event_type" required>{opt(fm["event_types"], fm["select"])}</select>', True)}
+{field("sf-topic", fm["topic"], f'<select id="sf-topic" name="topic">{opt(L["speaking_topics"] + [fm["custom_topic"]], fm["select"])}</select>')}
+{field("sf-format", fm["format"], f'<select id="sf-format" name="format">{opt(fm["formats"], fm["select"])}</select>')}
+{field("sf-audience", fm["audience"], f'<textarea id="sf-audience" name="audience" rows="3" placeholder="{e(fm["audience_ph"])}"></textarea>', False, True)}
+{field("sf-size", fm["audience_size"], f'<select id="sf-size" name="audience_size">{opt(fm["sizes"], fm["select"])}</select>')}
+{field("sf-location", fm["location"], i("location"))}
+{field("sf-date", fm["date"], i("date", "date"))}
+{field("sf-req", fm["requirements"], '<textarea id="sf-req" name="requirements" rows="3"></textarea>', False, True)}
+{consent_and_submit(L, "sf", fm["submit_speaking"])}
+</form>'''
+
+
+# ---------------------------------------------------------------- pages
+def build_home(L):
+    h, b, c = L["home"], L["brand"], L["cta"]
+    ways = "".join(f'<li class="reveal"><span class="num">{i:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(h["ways"], 1))
+    f = L["founder"]
+    partners_short = "".join(f"<li>{e(t)}</li>" for t, _ in L["partners"])
+    body = f'''
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow reveal">{e(h["eyebrow"])}</p>
+      <h1 class="reveal"><span>{e(h["h1a"])}</span> <span class="accent">{e(h["h1b"])}</span></h1>
+      <p class="lead reveal">{e(h["lead"])}</p>
+      <div class="actions reveal">{btn(c["explore"], u(L, "/expertise/"), "primary", "hero_expertise")}{btn(c["talk"], contact_url(L), "outline", "hero_talk")}</div>
+    </div>
+    <figure class="hero-media reveal">
+      <img src="/assets/img/architecture.jpg" alt="" width="1536" height="1024" fetchpriority="high">
+      <figcaption>{e(b["secondary"])}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="statement"><div class="wrap reveal">
+  <p class="statement-main">{e(b["desc1"])}</p>
+  <p>{e(b["desc2"])}</p>
+  <p class="statement-sign">{e(b["desc3"])}</p>
+</div></section>
+
+<section class="section ways"><div class="wrap">
+  {section_head(h["ways_eyebrow"], h["ways_title"], h["ways_intro"])}
+  <ol class="ways-list">{ways}</ol>
+</div></section>
+
+<section class="section section-tint"><div class="wrap">
+  {section_head(h["expertise_eyebrow"], h["expertise_title"], h["expertise_intro"])}
+  {divisions_index(L)}
+  <div class="section-foot">{btn(c["explore"], u(L, "/expertise/"), "outline")}</div>
+</div></section>
+
+{approach_block(L, h["approach_eyebrow"], h["approach_title"])}
+
+<section class="section section-tint"><div class="wrap">
+  {section_head(h["engage_eyebrow"], h["engage_title"], h["engage_intro"])}
+  {model_cards(L)}
+</div></section>
+
+<section class="section"><div class="wrap split">
+  {section_head(h["partners_eyebrow"], h["partners_title"])}
+  <div class="reveal"><ul class="plain-list cols-2">{partners_short}</ul>
+  <p class="note">{e(L["industries_text"])}</p>
+  {arrow_link(L["nav"]["partners"], u(L, "/partners/"))}</div>
+</div></section>
+
+<section class="section founder-teaser section-tint"><div class="wrap founder-grid">
+  {portrait(L)}
+  <div class="reveal">
+    <p class="eyebrow">{e(h["founder_eyebrow"])}</p>
+    <h2>{e(f["name"])}</h2>
+    <p class="role">{e(f["role"])} · {e(f["positioning"])}</p>
+    <p>{e(f["bio"][1])}</p>
+    <p>{e(f["bio"][2])}</p>
+    <div class="actions">{btn(c["engagement_sara"], contact_url(L, "partnership"), "primary")}{arrow_link(L["ui"]["learn_more"], u(L, "/founder/"))}</div>
+  </div>
+</div></section>
+
+<section class="speaking-band"><div class="wrap speaking-band-inner reveal">
+  <div><p class="eyebrow">{e(h["speaking_eyebrow"])}</p><h2>{e(h["speaking_title"])}</h2></div>
+  <div><p>{e(h["speaking_text"])}</p>{btn(c["speaking"], u(L, "/speaking/") + "#book", "light", "home_speaking")}</div>
+</div></section>
+
+{final_cta(L)}'''
+    page(L, "/", h["title"], h["description"], body)
+
+
+def build_about(L):
+    p = L["pages"]["about"]; b = L["brand"]
+    pillars = "".join(f'<li class="reveal"><span class="num">{i:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(L["pillars"], 1))
+    more = "".join(f"<p>{e(x)}</p>" for x in p["more_text"])
+    body = f'''{page_hero(p["eyebrow"], p["h1"], b["desc1"])}
+<section class="section"><div class="wrap split">
+  <div class="reveal"><p class="big">{e(b["desc2"])}</p><p class="statement-sign">{e(b["desc3"])}</p></div>
+  <figure class="framed reveal"><img src="/assets/img/world-map.jpg" alt="" width="1024" height="543" loading="lazy"></figure>
+</div></section>
+<section class="section section-tint"><div class="wrap">
+  {section_head(L["nav"]["about"], p["diff_title"])}
+  <ul class="pillars">{pillars}</ul>
+</div></section>
+<section class="section"><div class="wrap split">
+  {section_head(None, p["more_title"])}
+  <div class="reveal">{more}<div class="actions">{btn(L["cta"]["explore"], u(L, "/expertise/"), "primary")}{arrow_link(L["nav"]["engagement"], u(L, "/engagement-models/"))}</div></div>
+</div></section>
+{approach_block(L, L["home"]["approach_eyebrow"], L["home"]["approach_title"])}
+{final_cta(L)}'''
+    page(L, "/about/", p["title"], p["description"], body)
+
+
+def build_expertise(L):
+    p = L["pages"]["expertise"]
+    blocks = ""
+    for i, d in enumerate(L["divisions"], 1):
+        svc = "".join(f"<li>{e(s)}</li>" for s in d["services"])
+        blocks += f'''<article class="division-block reveal" id="{d["slug"]}">
+  <div class="db-head"><span class="num">{L["ui"]["division"]} {i:02d}</span><h2>{e(d["name"])}</h2><p class="tagline">{e(d["tagline"])}</p></div>
+  <div class="db-body"><p>{e(d["intro"][0])}</p><ul class="service-list">{svc}</ul>{arrow_link(L["ui"]["view_division"], u(L, "/expertise/" + d["slug"] + "/"))}</div>
+</article>'''
+    body = f'''{page_hero(p["eyebrow"], p["h1"], p["lead"])}
+<section class="section"><div class="wrap">{blocks}</div></section>
+{approach_block(L, L["home"]["approach_eyebrow"], L["home"]["approach_title"])}
+{final_cta(L)}'''
+    page(L, "/expertise/", p["title"], p["description"], body)
+
+    for i, d in enumerate(L["divisions"], 1):
+        svc = "".join(f'<li><span class="num">{j:02d}</span>{e(s)}</li>' for j, s in enumerate(d["services"], 1))
+        intro = "".join(f"<p>{e(x)}</p>" for x in d["intro"])
+        others = "".join(f'<li><a href="{u(L, "/expertise/" + o["slug"] + "/")}"><span class="num">{k:02d}</span>{e(o["name"])}</a></li>'
+                         for k, o in enumerate(L["divisions"], 1) if o["slug"] != d["slug"])
+        if d["inquiry"] == "speaking":
+            ctas = btn(L["cta"]["speaking"], u(L, "/speaking/") + "#book", "primary") + arrow_link(L["nav"]["speaking"], u(L, "/speaking/"))
+        else:
+            ctas = btn(L["cta"]["objectives"], contact_url(L, d["inquiry"]), "primary") + arrow_link(L["nav"]["engagement"], u(L, "/engagement-models/"))
+        body = f'''{page_hero(f'{L["ui"]["division"]} {i:02d}', d["name"], d["tagline"], cls="division-hero")}
+<section class="section"><div class="wrap split">
+  <div class="reveal prose">{intro}<div class="actions">{ctas}</div></div>
+  <div class="reveal"><h2 class="list-title">{e(L["ui"]["services"])}</h2><ol class="service-rows">{svc}</ol></div>
+</div></section>
+<section class="section section-tint"><div class="wrap">
+  <h2 class="list-title reveal">{e(L["ui"]["all_divisions"])}</h2><ul class="other-divisions reveal">{others}</ul>
+</div></section>
+{final_cta(L)}'''
+        title = f'{d["name"]} | NIKARA Advisory'
+        desc = f'{d["tagline"]} ' + ", ".join(d["services"][:6]) + "."
+        page(L, f'/expertise/{d["slug"]}/', title, desc, body)
+
+
+def build_engagement(L):
+    p = L["pages"]["engagement"]
+    body = f'''{page_hero(p["eyebrow"], p["h1"], p["lead"])}
+<section class="section"><div class="wrap">
+  {model_cards(L, detailed=True)}
+  <p class="pricing-note reveal">{e(p["pricing"])}</p>
+</div></section>
+{approach_block(L, L["home"]["approach_eyebrow"], L["home"]["approach_title"])}
+{final_cta(L)}'''
+    page(L, "/engagement-models/", p["title"], p["description"], body)
+
+
+def build_partners(L):
+    p = L["pages"]["partners"]
+    body = f'''{page_hero(p["eyebrow"], p["h1"], p["lead"])}
+<section class="section"><div class="wrap">{partner_grid(L)}</div></section>
+<section class="section section-tint"><div class="wrap split">
+  {industries_block(L)}
+  <div class="reveal partner-cta"><h2>{e(L["cta"]["partner"])}</h2><p>{e(L["brand"]["desc3"])}</p>
+  <div class="actions">{btn(L["cta"]["partner"], contact_url(L, "business-partnership"), "primary", "partners_become")}{arrow_link(L["nav"]["engagement"], u(L, "/engagement-models/"))}</div></div>
+</div></section>
+{final_cta(L)}'''
+    page(L, "/partners/", p["title"], p["description"], body)
+
+
+def build_founder(L):
+    p = L["pages"]["founder"]; f = L["founder"]; c = L["cta"]
+    bio = "".join(f"<p>{e(x)}</p>" for x in f["bio"])
+    principles = "".join(f"<li>{e(x)}</li>" for x in f["principles"])
+    areas = "".join(f"<li>{e(x)}</li>" for x in f["areas"])
+    li_attrs = ' rel="noopener" target="_blank"' if SITE["linkedin"] else ""
+    body = f'''<section class="founder-hero"><div class="wrap founder-grid">
+  {portrait(L, "large")}
+  <div class="reveal">
+    <p class="eyebrow">{e(p["eyebrow"])}</p>
+    <h1>{e(f["name"])}</h1>
+    <p class="role">{e(f["role"])}</p>
+    <p class="positioning">{e(f["positioning"])}</p>
+    <div class="actions stack">
+      <a class="btn btn-primary" href="{linkedin_href(L)}"{li_attrs} data-track="founder_connect"><span>{e(c["connect_sara"])}</span></a>
+      {btn(c["engagement_sara"], contact_url(L, "partnership"), "outline", "founder_engagement")}
+      {btn(c["speaker_sara"], u(L, "/speaking/") + "#book", "outline", "founder_speaker")}
+    </div>
+  </div>
+</div></section>
+<section class="section"><div class="wrap split wide-left">
+  <div class="prose reveal">{bio}</div>
+  <aside class="founder-aside reveal">
+    <h2 class="list-title">{e(f["principles_title"])}</h2><ul class="plain-list">{principles}</ul>
+    <h2 class="list-title">{e(f["areas_title"])}</h2><ul class="plain-list">{areas}</ul>
+  </aside>
+</div></section>
+{final_cta(L)}'''
+    person = {"@context": "https://schema.org", "@type": "Person", "name": "Sara Gacevic", "jobTitle": "Founder & Managing Director",
+              "worksFor": {"@type": "Organization", "name": "NIKARA Advisory", "url": SITE["domain"] + "/"},
+              "url": SITE["domain"] + u(L, "/founder/")}
+    if SITE["linkedin"]:
+        person["sameAs"] = [SITE["linkedin"]]
+    page(L, "/founder/", p["title"], p["description"], body, jsonld=person)
+
+
+def build_speaking(L):
+    p = L["pages"]["speaking"]
+    topics = "".join(f'<li class="reveal"><span class="num">{i:02d}</span>{e(t)}</li>' for i, t in enumerate(L["speaking_topics"], 1))
+    formats = "".join(f"<li>{e(t)}</li>" for t in L["speaking_formats"])
+    custom = "".join(f"<p>{e(x)}</p>" for x in p["custom_text"])
+    extra = f'<div class="actions reveal">{btn(L["cta"]["speaking"], "#book", "light", "speaking_hero")}</div>'
+    body = f'''{page_hero(p["eyebrow"], p["h1"], p["lead"], extra, cls="dark")}
+<section class="section"><div class="wrap">
+  {section_head(None, p["topics_title"])}
+  <ol class="topic-grid">{topics}</ol>
+</div></section>
+<section class="section section-tint"><div class="wrap split">
+  <div class="reveal"><h2>{e(p["custom_title"])}</h2>{custom}</div>
+  <div class="reveal"><h3 class="list-title">{e(p["formats_title"])}</h3><ul class="plain-list cols-2">{formats}</ul>
+  <h3 class="list-title">{e(p["reach_title"])}</h3><p>{e(p["reach_text"])}</p></div>
+</div></section>
+<section class="section form-section" id="book"><div class="wrap split">
+  <div class="section-head reveal"><p class="eyebrow">{e(L["cta"]["speaking"])}</p><h2>{e(p["form_title"])}</h2><p class="section-intro">{e(p["form_intro"])}</p></div>
+  {speaking_form(L)}
+</div></section>'''
+    page(L, "/speaking/", p["title"], p["description"], body)
+
+
+def build_insights(L):
+    p = L["pages"]["insights"]
+    lang_articles = [a for a in ARTICLES if a["lang"] == L["lang"]]
+    chips = f'<li><button type="button" class="chip is-on" data-filter="all">{e(p["all"])}</button></li>' + "".join(
+        f'<li><button type="button" class="chip" data-filter="{i}">{e(c)}</button></li>' for i, c in enumerate(L["insight_categories"]))
+    if lang_articles:
+        cards = ""
+        for a in sorted(lang_articles, key=lambda x: x["date"], reverse=True):
+            cards += f'''<article class="insight-card reveal" data-cat="{a["category"]}"><p class="meta">{e(L["insight_categories"][a["category"]])} · <time datetime="{a["date"]}">{a["date"]}</time></p>
+<h2><a href="{u(L, "/insights/" + a["slug"] + "/")}">{e(a["title"])}</a></h2><p>{e(a["summary"])}</p>{arrow_link(p["read"], u(L, "/insights/" + a["slug"] + "/"))}</article>'''
+            art_body = f'''{page_hero(L["insight_categories"][a["category"]], a["title"], a["summary"])}
+<section class="section"><div class="wrap"><div class="prose article">{a["html"]}</div></div></section>{final_cta(L)}'''
+            page(L, f'/insights/{a["slug"]}/', a["title"] + " | NIKARA Advisory", a["summary"], art_body)
+        listing = f'<ul class="chips filter" aria-label="{e(p["eyebrow"])}">{chips}</ul><div class="insight-grid">{cards}</div>'
+    else:
+        cats = "".join(f"<li>{e(c)}</li>" for c in L["insight_categories"])
+        follow = (f'<a class="btn btn-outline" href="{SITE["linkedin"]}" rel="noopener" target="_blank"><span>{e(p["follow"])}</span></a>'
+                  if SITE["linkedin"] else "")
+        listing = f'''<ul class="chips static">{cats}</ul>
+<div class="empty reveal"><h2>{e(p["empty_title"])}</h2><p>{e(p["empty_text"])}</p>
+<div class="actions">{follow}{arrow_link(p["cases_link"], u(L, "/case-studies/"))}</div></div>'''
+    body = f'''{page_hero(p["eyebrow"], p["h1"], p["lead"])}
+<section class="section"><div class="wrap">{listing}</div></section>
+{final_cta(L)}'''
+    page(L, "/insights/", p["title"], p["description"], body)
+
+
+def build_cases(L):
+    p = L["pages"]["cases"]
+    cs = [c for c in CASE_STUDIES if c["lang"] == L["lang"]]
+    if cs:
+        inner = "".join(f'<article class="insight-card reveal"><p class="meta">{e(c["sector"])}</p><h2>{e(c["title"])}</h2><p>{e(c["summary"])}</p></article>' for c in cs)
+        listing = f'<div class="insight-grid">{inner}</div>'
+    else:
+        listing = f'''<div class="empty reveal"><h2>{e(p["empty_title"])}</h2><p>{e(p["empty_text"])}</p>
+<div class="actions">{btn(L["cta"]["objectives"], contact_url(L), "primary")}</div></div>'''
+    body = f'''{page_hero(p["eyebrow"], p["h1"], p["lead"])}
+<section class="section"><div class="wrap">{listing}</div></section>
+{final_cta(L)}'''
+    page(L, "/case-studies/", p["title"], p["description"], body)
+
+
+def build_contact(L):
+    p = L["pages"]["contact"]; ui = L["ui"]
+    paths = ""
+    for i, (k, t, d) in enumerate(L["pathways"], 1):
+        href = (u(L, "/speaking/") + "#book") if k == "speaking" else f"?type={k}#inquiry"
+        paths += f'<li class="reveal"><a href="{href}" data-type="{k}"><span class="num">{i:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p><span class="d-arrow" aria-hidden="true">→</span></a></li>'
+    wa = SITE["whatsapp"].replace("+", "")
+    body = f'''{page_hero(p["eyebrow"], p["h1"], p["lead"])}
+<section class="section"><div class="wrap">
+  <h2 class="list-title reveal">{e(p["paths_title"])}</h2>
+  <ul class="pathways">{paths}</ul>
+</div></section>
+<section class="section section-tint form-section" id="inquiry"><div class="wrap split">
+  <div class="reveal">
+    <div class="section-head"><p class="eyebrow">{e(L["cta"]["consult"])}</p><h2>{e(p["form_title"])}</h2></div>
+    <div class="direct">
+      <h3>{e(p["direct_title"])}</h3><p>{e(p["direct_text"])}</p>
+      <ul class="contact-list">
+        <li><span>{e(ui["email"])}</span>{email_link()}</li>
+        <li><span>{e(ui["whatsapp"])}</span><a href="https://wa.me/{wa}" rel="noopener" target="_blank">{SITE["whatsapp"]}</a></li>
+        <li><span>{e(ui["wechat"])}</span><a href="https://www.wechat.com/" class="js-wechat" rel="noopener" target="_blank">{SITE["wechat"]}</a></li>
+      </ul>
+      <img class="qr" src="/assets/wechat-qr.png" alt="WeChat QR code" width="627" height="659" loading="lazy">
+    </div>
+  </div>
+  {business_form(L)}
+</div></section>'''
+    page(L, "/contact/", p["title"], p["description"], body)
+
+
+def build_privacy(L):
+    p = L["pages"]["privacy"]
+    secs = ""
+    for t, paras in L["privacy"]:
+        secs += f"<h2>{e(t)}</h2>" + "".join(f"<p>{e(x).replace('{email}', email_link())}</p>" for x in paras)
+    body = f'''{page_hero(p["eyebrow"], p["h1"], L["privacy_updated"])}
+<section class="section"><div class="wrap"><div class="prose legal">{secs}</div></div></section>'''
+    page(L, "/privacy/", p["title"], p["description"], body)
+
+
+def build_404():
+    L = EN; p = L["pages"]["notfound"]; ps = SR["pages"]["notfound"]
+    extra = (f'<div class="actions">{btn(L["ui"]["back_home"], "/", "primary")}{btn(L["nav"]["contact"], "/contact/", "outline")}</div>'
+             f'<p class="note" lang="sr">{e(ps["h1"])} <a href="/sr/">{e(SR["ui"]["back_home"])}</a></p>')
+    page(L, "/404/", p["title"], p["description"], page_hero("404", p["h1"], p["text"], extra), noindex=True, out=os.path.join(ROOT, "404.html"))
+
+
+def build_static():
+    cfg = {"email": SITE["email"], "formEndpoint": SITE["form_endpoint"], "analytics": {"provider": None, "id": ""}}
+    os.makedirs(os.path.join(ROOT, "assets/js"), exist_ok=True)
+    with open(os.path.join(ROOT, "assets/js/config.js"), "w") as f:
+        f.write("/* Generated by _build/build.py — edit SITE there. */\n"
+                "/* analytics: set provider/id only after approval; site.js forwards data-track clicks to window.dataLayer if present. */\n"
+                f"window.NIKARA_CONFIG = {json.dumps(cfg, indent=2)};\n")
+    paths = ["/", "/about/", "/expertise/"] + [f"/expertise/{d['slug']}/" for d in EN["divisions"]] + \
+            ["/engagement-models/", "/partners/", "/founder/", "/speaking/", "/insights/", "/case-studies/", "/contact/", "/privacy/"] + \
+            [f"/insights/{a['slug']}/" for a in ARTICLES if a["lang"] == "en"]
+    urls = ""
+    for p in paths:
+        for L in LANGS:
+            urls += (f"<url><loc>{SITE['domain']}{u(L, p)}</loc>"
+                     f'<xhtml:link rel="alternate" hreflang="en" href="{SITE["domain"]}{u(EN, p)}"/>'
+                     f'<xhtml:link rel="alternate" hreflang="sr" href="{SITE["domain"]}{u(SR, p)}"/></url>\n')
+    with open(os.path.join(ROOT, "sitemap.xml"), "w") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+                'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls + "</urlset>\n")
+    with open(os.path.join(ROOT, "robots.txt"), "w") as f:
+        f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE['domain']}/sitemap.xml\n")
+
+
+if __name__ == "__main__":
+    for L in LANGS:
+        build_home(L); build_about(L); build_expertise(L); build_engagement(L); build_partners(L)
+        build_founder(L); build_speaking(L); build_insights(L); build_cases(L); build_contact(L); build_privacy(L)
+    build_404()
+    build_static()
+    if not SITE["email"]:
+        print("WARNING: NIKARA_CONTACT_EMAIL not set — contact email shown as a placeholder.")
+    print("Site built.")
