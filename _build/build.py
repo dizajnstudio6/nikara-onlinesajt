@@ -419,7 +419,7 @@ def build_home(L):
                    f'<img class="ph-mark" src="/assets/img/mark-light.png" alt="" width="161" height="144">'
                    f'<figcaption>{e(L["photo_labels"]["hero"])}</figcaption></figure></div>')
     short = {"executive-education": "Education & Speaking" if L["lang"] == "en" else "Edukacija i predavanja"}
-    divbar = "".join(f'<li><a href="{u(L, "/expertise/" + d["slug"] + "/")}">{ICONS[d["slug"]]}<span>{e(short.get(d["slug"], d["name"]))}</span></a></li>' for d in L["divisions"])
+    divbar = "".join(f'<li><a href="{u(L, "/expertise/" + d["slug"] + "/")}"><span>{e(short.get(d["slug"], d["name"]))}</span></a></li>' for d in L["divisions"])
     ways = "".join(f'<li><span class="num">{i:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(pos["ways"], 1))
     pos_text = "".join(f"<p>{e(x)}</p>" for x in pos["text"])
 
@@ -457,7 +457,7 @@ def build_home(L):
                           f'<h3><a href="{u(L, "/insights/" + a["slug"] + "/")}">{e(a["title"])}</a></h3><p>{e(a["summary"])}</p></li>' for a in lang_articles)
         ins_intro = ""
     else:
-        teasers = "".join(f'<li class="teaser reveal"><span class="tag">{e(ins["soon"])}</span><h3>{e(cat)}</h3></li>' for cat in L["insight_categories"])
+        teasers = ""
         ins_intro = ins["text"]
 
     body = f'''
@@ -541,8 +541,8 @@ def build_home(L):
 </section>
 
 <section class="section"><div class="wrap">
-  {section_head(ins["eyebrow"], ins["title"], ins_intro or None)}
-  <ul class="insight-teasers">{teasers}</ul>
+  {section_head(None, ins["title"], ins_intro or None)}
+  {f'<ul class="insight-teasers">{teasers}</ul>' if teasers else ""}
   <div class="section-foot">{arrow_link(ins["cta"], u(L, "/insights/"))}</div>
 </div></section>
 
