@@ -24,6 +24,8 @@ SITE = {
     "domain": "https://nikaraadvisory.com",
     # Public contact email: set via the NIKARA_CONTACT_EMAIL environment variable when building.
     "email": os.environ.get("NIKARA_CONTACT_EMAIL", "").strip(),
+    # Sara's direct address, shown on the founder page (NIKARA_FOUNDER_EMAIL).
+    "founder_email": os.environ.get("NIKARA_FOUNDER_EMAIL", "").strip(),
     "whatsapp": "+381631933510",
     "wechat": "+381641420452",
     # TODO: paste Sara's LinkedIn profile URL here, e.g. "https://www.linkedin.com/in/...".
@@ -668,6 +670,7 @@ def build_founder(L):
   <aside class="founder-aside reveal">
     <h2 class="list-title">{e(f["principles_title"])}</h2><ul class="plain-list">{principles}</ul>
     <h2 class="list-title">{e(f["areas_title"])}</h2><ul class="plain-list">{areas}</ul>
+    {f'<h2 class="list-title">{e(L["ui"]["email"])}</h2><p class="founder-mail"><a href="mailto:{SITE["founder_email"]}">{SITE["founder_email"]}</a></p>' if SITE["founder_email"] else ""}
   </aside>
 </div></section>
 {final_cta(L)}'''
