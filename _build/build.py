@@ -34,10 +34,19 @@ SITE = {
     "form_endpoint": "",
     # Authentic photos of Sara: put files in assets/img/ and set the names, e.g. "sara-hero.jpg".
     # While empty, a clearly labelled placeholder is shown.
-    "photos": {"hero": "", "founder": "", "speaking": ""},
+    "photos": {"hero": "sara-gacevic-hero.jpg", "founder": "sara-gacevic-portrait.jpg", "speaking": "sara-gacevic-speaking.jpg"},
     "credit": ("Design Studio RS", "https://dizajnstudiors.com"),
 }
 EMAIL_PH = "[[Contact email to be confirmed]]"
+
+_SVG = '<svg class="ico" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">{}</svg>'
+ICONS = {
+    "executive-leadership": _SVG.format('<rect x="4" y="10" width="24" height="16" rx="1.5"/><path d="M12 10V7.5A1.5 1.5 0 0 1 13.5 6h5A1.5 1.5 0 0 1 20 7.5V10M4 16h24M14.5 16v2.5h3V16"/>'),
+    "business-growth": _SVG.format('<path d="M5 27h22"/><rect x="7" y="18" width="4" height="9"/><rect x="14" y="13" width="4" height="14"/><rect x="21" y="7" width="4" height="20"/>'),
+    "brand-creative": _SVG.format('<path d="M16 5 4 11l12 6 12-6-12-6Z"/><path d="m4 16 12 6 12-6M4 21l12 6 12-6"/>'),
+    "marketing-communications": _SVG.format('<path d="M5 13v6h4l11 6V7L9 13H5Z"/><path d="M9 19l2 7h3l-1.5-6M24 12.5a4.5 4.5 0 0 1 0 7"/>'),
+    "executive-education": _SVG.format('<path d="M16 7 3 13l13 6 13-6-13-6Z"/><path d="M9 16v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6M27 14v7"/>'),
+}
 
 LANGS = [EN, SR]
 OTHER = {"en": SR, "sr": EN}
@@ -158,7 +167,7 @@ def org_jsonld():
             "alternateName": "NIKARA Advisory Group", "url": SITE["domain"] + "/",
             "logo": SITE["domain"] + "/assets/img/icon-512.png", "image": SITE["domain"] + "/assets/img/og-image.jpg",
             "description": EN["brand"]["desc1"], "areaServed": "Worldwide",
-            "founder": {"@type": "Person", "name": "Sara Gacevic", "jobTitle": "Founder & Managing Director"},
+            "founder": {"@type": "Person", "name": "Sara Gačević", "jobTitle": "Founder & Managing Director"},
             "knowsLanguage": ["en", "sr"]}
     if SITE["email"]:
         data["email"] = SITE["email"]
@@ -167,7 +176,7 @@ def org_jsonld():
     return data
 
 
-def page(L, path, title, description, body, jsonld=None, noindex=False, out=None):
+def page(L, path, title, description, body, jsonld=None, noindex=False, out=None, body_cls=""):
     other = OTHER[L["lang"]]
     canonical = SITE["domain"] + u(L, path)
     alt_en = SITE["domain"] + u(EN, path)
@@ -201,13 +210,13 @@ def page(L, path, title, description, body, jsonld=None, noindex=False, out=None
 <meta name="theme-color" content="#1f2232">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="preload" href="/assets/fonts/source-serif-4-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/cormorant-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css?v={ASSET_V}">
 <script>document.documentElement.classList.add("js")</script>
 {ld_tag}
 </head>
-<body>
+<body{f' class="{body_cls}"' if body_cls else ""}>
 {header(L, path)}
 <main id="main">
 {body}
@@ -402,7 +411,15 @@ def build_home(L):
     H, c, f = L["h2"], L["cta"], L["founder"]
     hero, pos, dv, ch, en, fo, ex, sp, ins = (H[k] for k in ("hero", "position", "divisions", "challenges", "engage", "founder", "experience", "speaking", "insights"))
 
-    facts = "".join(f'<li><span class="num">{i:02d}</span>{e(x)}</li>' for i, x in enumerate(hero["facts"], 1))
+    hf = SITE["photos"].get("hero")
+    if hf:
+        hero_bg = f'<div class="hero-bg"><img src="/assets/img/{hf}" alt="{e(f["name"])} — {e(f["role"])}" fetchpriority="high"></div>'
+    else:  # PLACEHOLDER until an authentic hero photo of Sara is provided
+        hero_bg = (f'<div class="hero-bg hero-bg-ph" data-placeholder="photo-hero"><figure>'
+                   f'<img class="ph-mark" src="/assets/img/mark-light.png" alt="" width="161" height="144">'
+                   f'<figcaption>{e(L["photo_labels"]["hero"])}</figcaption></figure></div>')
+    short = {"executive-education": "Education & Speaking" if L["lang"] == "en" else "Edukacija i predavanja"}
+    divbar = "".join(f'<li><a href="{u(L, "/expertise/" + d["slug"] + "/")}">{ICONS[d["slug"]]}<span>{e(short.get(d["slug"], d["name"]))}</span></a></li>' for d in L["divisions"])
     ways = "".join(f'<li><span class="num">{i:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(pos["ways"], 1))
     pos_text = "".join(f"<p>{e(x)}</p>" for x in pos["text"])
 
@@ -445,23 +462,23 @@ def build_home(L):
 
     body = f'''
 <section class="hero">
-  <div class="wrap">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow reveal">{e(hero["eyebrow"])}</p>
-        <h1 class="reveal">{e(hero["h1"])}</h1>
-        <p class="hero-sub reveal">{e(hero["sub"])}</p>
-        <p class="hero-desc reveal">{e(hero["desc"])}</p>
-        <div class="actions reveal">{btn(hero["cta1"], contact_url(L), "gold", "hero_discuss")}{btn(hero["cta2"], u(L, "/expertise/"), "ghost-light", "hero_expertise")}</div>
-      </div>
-      <div class="hero-portrait">
-        {photo(L, "hero", "reveal")}
-        <div class="hero-id"><strong>{e(f["name"])}</strong><span>{e(f["role"])}</span></div>
-      </div>
+  {hero_bg}
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow reveal">{e(hero["eyebrow"])}</p>
+      <h1 class="reveal"><span>{e(hero["h1a"])}</span> <em>{e(hero["h1b"])}</em></h1>
+      <p class="hero-desc reveal">{e(hero["desc"])}</p>
+      <div class="actions reveal">{btn(hero["cta1"], u(L, "/expertise/"), "sand", "hero_expertise")}{btn(hero["cta2"], contact_url(L), "ghost-light", "hero_talk")}</div>
     </div>
-    <ul class="hero-facts">{facts}</ul>
+    <aside class="hero-name reveal">
+      <p class="hn-name">{e(f["name"])}</p>
+      <p class="hn-role">{e(f["role"])}</p>
+      <p class="hn-pos">{e(f["positioning"])}</p>
+    </aside>
   </div>
 </section>
+<nav class="div-bar" aria-label="{e(hero["divisions_label"])}"><ul class="wrap">{divbar}</ul></nav>
 
 <section class="section"><div class="wrap">
   <div class="position-grid">
@@ -530,7 +547,7 @@ def build_home(L):
 </div></section>
 
 {final_cta(L)}'''
-    page(L, "/", L["home"]["title"], L["home"]["description"], body)
+    page(L, "/", L["home"]["title"], L["home"]["description"], body, body_cls="home")
 
 
 def build_about(L):
@@ -646,7 +663,7 @@ def build_founder(L):
   </aside>
 </div></section>
 {final_cta(L)}'''
-    person = {"@context": "https://schema.org", "@type": "Person", "name": "Sara Gacevic", "jobTitle": "Founder & Managing Director",
+    person = {"@context": "https://schema.org", "@type": "Person", "name": "Sara Gačević", "jobTitle": "Founder & Managing Director",
               "worksFor": {"@type": "Organization", "name": "NIKARA Advisory", "url": SITE["domain"] + "/"},
               "url": SITE["domain"] + u(L, "/founder/")}
     if SITE["linkedin"]:

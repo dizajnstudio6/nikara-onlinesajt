@@ -1,12 +1,11 @@
 # Homepage content (English). Sections are in page order.
 HOME_EN = {
   "hero": {
-    "eyebrow": "Executive Leadership & Business Advisory",
-    "h1": "Leadership beyond boundaries.",
-    "sub": "One strategic partner. From boardroom to market.",
-    "desc": "Executive leadership, business transformation and multidisciplinary execution for ambitious businesses worldwide.",
-    "cta1": "Discuss Your Business", "cta2": "Explore Our Expertise",
-    "facts": ["CEO & Director-level leadership", "Four years of B2B experience", "Five integrated business divisions", "International commercial development"],
+    "eyebrow": "International Business Advisory & Operating Partnership",
+    "h1a": "One strategic partner.", "h1b": "From boardroom to market.",
+    "desc": "We partner with business leaders to transform organizations, accelerate growth and turn strategy into execution through executive leadership and multidisciplinary expertise.",
+    "cta1": "Explore Our Expertise", "cta2": "Let's Talk Business",
+    "divisions_label": "Our five business divisions",
   },
   "position": {
     "eyebrow": "Who we are",
@@ -14,7 +13,7 @@ HOME_EN = {
     "text": ["NIKARA Advisory is an international business advisory and operating partnership firm. We work alongside founders, business owners, investors and leadership teams when the stakes are high and the path forward needs both strategy and execution.",
              "We do not stop at recommendations. We can take responsibility for agreed strategic and operational objectives — and stay involved until they are implemented."],
     "ways_title": "Four ways to engage",
-    "ways": [("An external executive leader", "Sara Gacevic as interim, fractional or advisory CEO or CMO."),
+    "ways": [("An external executive leader", "Sara Gačević as interim, fractional or advisory CEO or CMO."),
              ("A long-term operating partner", "Executive direction plus access to a multidisciplinary team."),
              ("A team for strategic projects", "Focused delivery across business, brand and marketing objectives."),
              ("A speaker and educator", "Keynotes, workshops, lectures and executive education.")],
@@ -58,7 +57,7 @@ HOME_EN = {
   "founder": {
     "eyebrow": "Founder & multidisciplinary team",
     "title": "Led by an executive. Delivered by a multidisciplinary team.",
-    "lead": "Sara Gacevic founded NIKARA Advisory to give businesses what is usually hard to find in one place: executive-level leadership that stays involved through execution.",
+    "lead": "Sara Gačević founded NIKARA Advisory to give businesses what is usually hard to find in one place: executive-level leadership that stays involved through execution.",
     "points": [("Executive background", "Professional experience spanning CEO and Director positions, with four years of B2B experience."),
                ("Leadership philosophy", "Strategic clarity, accountability, commercial discipline and execution."),
                ("International perspective", "Executive leadership, commercial development and international growth, combined with brand and marketing expertise.")],
@@ -101,7 +100,7 @@ HOME_EN = {
 }
 
 PHOTO_LABELS_EN = {
-  "hero": "Photo placeholder — professional portrait of Sara Gacevic (hero, vertical)",
-  "founder": "Photo placeholder — professional photo of Sara Gacevic (founder section)",
+  "hero": "Photo placeholder — professional portrait of Sara Gačević (hero, vertical)",
+  "founder": "Photo placeholder — professional photo of Sara Gačević (founder section)",
   "speaking": "Photo placeholder — real photo of Sara speaking (event, workshop or lecture)",
 }

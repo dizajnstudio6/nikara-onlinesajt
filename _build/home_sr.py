@@ -1,12 +1,11 @@
 # Sadržaj početne strane (srpski). Sekcije su u redosledu na stranici.
 HOME_SR = {
   "hero": {
-    "eyebrow": "Izvršno liderstvo i poslovni advisory",
-    "h1": "Liderstvo bez granica.",
-    "sub": "Jedan strateški partner. Od upravnog odbora do tržišta.",
-    "desc": "Izvršno liderstvo, poslovna transformacija i multidisciplinarna realizacija za ambiciozne kompanije širom sveta.",
-    "cta1": "Razgovarajmo o vašem poslovanju", "cta2": "Istražite našu ekspertizu",
-    "facts": ["Liderstvo na nivou CEO i direktora", "Četiri godine B2B iskustva", "Pet integrisanih poslovnih divizija", "Međunarodni komercijalni razvoj"],
+    "eyebrow": "Međunarodni poslovni advisory i operativno partnerstvo",
+    "h1a": "Jedan strateški partner.", "h1b": "Od upravnog odbora do tržišta.",
+    "desc": "Sarađujemo sa poslovnim liderima kako bismo transformisali organizacije, ubrzali rast i pretvorili strategiju u realizaciju kroz izvršno liderstvo i multidisciplinarnu ekspertizu.",
+    "cta1": "Istražite našu ekspertizu", "cta2": "Razgovarajmo o poslu",
+    "divisions_label": "Naših pet poslovnih divizija",
   },
   "position": {
     "eyebrow": "Ko smo mi",
@@ -14,7 +13,7 @@ HOME_SR = {
     "text": ["NIKARA Advisory je međunarodna firma za poslovni advisory i operativno partnerstvo. Radimo zajedno sa osnivačima, vlasnicima kompanija, investitorima i rukovodećim timovima kada je ulog visok, a put napred zahteva i strategiju i realizaciju.",
              "Ne zaustavljamo se na preporukama. Možemo preuzeti odgovornost za dogovorene strateške i operativne ciljeve — i ostati uključeni dok se ne sprovedu."],
     "ways_title": "Četiri načina saradnje",
-    "ways": [("Eksterni izvršni lider", "Sara Gacevic kao privremeni, fractional ili savetodavni CEO ili CMO."),
+    "ways": [("Eksterni izvršni lider", "Sara Gačević kao privremeni, fractional ili savetodavni CEO ili CMO."),
              ("Dugoročni operativni partner", "Izvršno usmerenje uz pristup multidisciplinarnom timu."),
              ("Tim za strateške projekte", "Fokusirana realizacija poslovnih, brend i marketinških ciljeva."),
              ("Predavač i edukator", "Keynote predavanja, radionice, predavanja i edukacija rukovodilaca.")],
@@ -58,7 +57,7 @@ HOME_SR = {
   "founder": {
     "eyebrow": "Osnivačica i multidisciplinarni tim",
     "title": "Vodi ga rukovodilac. Realizuje multidisciplinarni tim.",
-    "lead": "Sara Gacevic osnovala je NIKARA Advisory kako bi kompanijama pružila ono što je retko na jednom mestu: liderstvo na izvršnom nivou koje ostaje uključeno i tokom realizacije.",
+    "lead": "Sara Gačević osnovala je NIKARA Advisory kako bi kompanijama pružila ono što je retko na jednom mestu: liderstvo na izvršnom nivou koje ostaje uključeno i tokom realizacije.",
     "points": [("Izvršno iskustvo", "Profesionalno iskustvo na CEO i direktorskim pozicijama, uz četiri godine B2B iskustva."),
                ("Filozofija liderstva", "Strateška jasnoća, odgovornost, komercijalna disciplina i realizacija."),
                ("Međunarodna perspektiva", "Izvršno liderstvo, komercijalni razvoj i međunarodni rast, povezani sa ekspertizom u brendu i marketingu.")],
@@ -101,7 +100,7 @@ HOME_SR = {
 }
 
 PHOTO_LABELS_SR = {
-  "hero": "Mesto za fotografiju — profesionalni portret Sare Gacevic (hero, vertikalno)",
-  "founder": "Mesto za fotografiju — profesionalna fotografija Sare Gacevic (sekcija o osnivačici)",
+  "hero": "Mesto za fotografiju — profesionalni portret Sare Gačević (hero, vertikalno)",
+  "founder": "Mesto za fotografiju — profesionalna fotografija Sare Gačević (sekcija o osnivačici)",
   "speaking": "Mesto za fotografiju — stvarna fotografija Sare na predavanju (događaj, radionica ili predavanje)",
 }
