@@ -207,7 +207,7 @@ def page(L, path, title, description, body, jsonld=None, noindex=False, out=None
 <meta property="og:locale" content="{L["locale"]}">
 <meta property="og:locale:alternate" content="{other["locale"]}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1f2232">
+<meta name="theme-color" content="#242635">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/cormorant-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
