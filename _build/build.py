@@ -30,7 +30,7 @@ SITE = {
     "wechat": "+381641420452",
     # TODO: paste Sara's LinkedIn profile URL here, e.g. "https://www.linkedin.com/in/...".
     # While empty, "Connect with Sara" links to the contact form instead.
-    "linkedin": "",
+    "linkedin": "https://www.linkedin.com/in/sara-gacevic-750498351/",
     # Optional form backend (e.g. a Formspree/Web3Forms endpoint) — only after approval.
     # While empty, forms open a pre-filled email to the contact address (no third-party service).
     "form_endpoint": "",
