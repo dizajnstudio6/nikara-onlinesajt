@@ -19,9 +19,10 @@ HOME_EN = {
              ("A speaker and educator", "Keynotes, workshops, lectures and executive education.")],
   },
   "divisions": {
-    "eyebrow": "Five business divisions",
-    "title": "Five divisions, one team.",
-    "cta": "View division",
+    "eyebrow": "Services",
+    "title": "What we offer",
+    "intro": "Our work is organized in five areas. Clients engage one of them for a specific project, or several together as an ongoing partnership.",
+    "cta": "More about",
   },
   "challenges": {
     "eyebrow": "Business challenges we solve",

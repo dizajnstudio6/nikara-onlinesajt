@@ -579,3 +579,18 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-sh
 .div-panel .num{letter-spacing:.08em}
 .list-title,.meta-h,.footer-col h2,.contact-list span,.challenge .cap span,.field label,.role,.hero-id span{letter-spacing:.06em}
 .ticks li::before{width:.5rem;height:1px}
+
+/* ---------------- homepage services overview */
+.svc-rows{border-top:2px solid var(--ink)}
+.svc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(1.5rem,5vw,5rem);padding:clamp(2rem,4vw,3rem) 0;border-bottom:1px solid var(--line-strong)}
+.svc h3{font-family:var(--serif);font-weight:600;font-size:clamp(1.8rem,2.6vw,2.4rem);line-height:1.1;margin:0 0 .35rem}
+.svc h3 a{text-decoration:none;color:var(--ink)}
+.svc h3 a:hover{color:var(--terracotta-deep)}
+.svc-tag{color:var(--bronze-text);font-weight:500;margin-bottom:.9rem}
+.svc-head p:not(.svc-tag){color:var(--muted);font-size:.98rem}
+.svc-list{columns:2;column-gap:2.5rem;align-self:start;padding-top:.4rem}
+.svc-list li{break-inside:avoid;padding:.55rem 0 .55rem 1rem;border-bottom:1px solid var(--line);font-size:1rem;color:var(--ink);position:relative}
+.svc-list li::before{content:"";position:absolute;left:0;top:1.15em;width:5px;height:5px;background:var(--terracotta)}
+.services .section-head{margin-bottom:2.5rem}
+@media (max-width:900px){.svc{grid-template-columns:1fr}}
+@media (max-width:560px){.svc-list{columns:1}}

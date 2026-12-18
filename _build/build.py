@@ -419,7 +419,7 @@ def build_home(L):
                    f'<img class="ph-mark" src="/assets/img/mark-light.png" alt="" width="161" height="144">'
                    f'<figcaption>{e(L["photo_labels"]["hero"])}</figcaption></figure></div>')
     short = {"executive-education": "Education & Speaking" if L["lang"] == "en" else "Edukacija i predavanja"}
-    divbar = "".join(f'<li><a href="{u(L, "/expertise/" + d["slug"] + "/")}"><span>{e(short.get(d["slug"], d["name"]))}</span></a></li>' for d in L["divisions"])
+    divbar = "".join(f'<li><a href="#svc-{d["slug"]}"><span>{e(short.get(d["slug"], d["name"]))}</span></a></li>' for d in L["divisions"])
     ways = "".join(f'<li><span class="num">{i:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(pos["ways"], 1))
     pos_text = "".join(f"<p>{e(x)}</p>" for x in pos["text"])
 
@@ -439,6 +439,15 @@ def build_home(L):
   {btn(dv["cta"], href, "gold")}
 </article>'''
 
+    svc_rows = ""
+    for d in L["divisions"]:
+        items = "".join(f"<li>{e(x)}</li>" for x in d["services"])
+        href = u(L, "/expertise/" + d["slug"] + "/")
+        svc_rows += f'''<article class="svc reveal" id="svc-{d["slug"]}">
+  <div class="svc-head"><h3><a href="{href}">{e(d["name"])}</a></h3><p class="svc-tag">{e(d["tagline"])}</p><p>{e(d["intro"][0])}</p>
+  {arrow_link(f'{dv["cta"]}: {d["name"]}' if L["lang"] == "sr" else f'{dv["cta"]} {d["name"]}', href)}</div>
+  <ul class="svc-list">{items}</ul>
+</article>'''
     chs = ""
     for i, (t, how, caps) in enumerate(ch["items"], 1):
         links = "".join(f'<a href="{u(L, p)}">{e(n)}</a>' for n, p in caps)
@@ -480,6 +489,11 @@ def build_home(L):
 </section>
 <nav class="div-bar" aria-label="{e(hero["divisions_label"])}"><ul class="wrap">{divbar}</ul></nav>
 
+<section class="section sec-white services" id="services"><div class="wrap">
+  {section_head(dv["eyebrow"], dv["title"], dv["intro"])}
+  <div class="svc-rows">{svc_rows}</div>
+</div></section>
+
 <section class="section"><div class="wrap">
   <div class="position-grid">
     <div class="reveal"><p class="eyebrow">{e(pos["eyebrow"])}</p><h2>{e(pos["title"])}</h2></div>
@@ -488,13 +502,7 @@ def build_home(L):
   <div class="ways reveal"><p class="ways-title">{e(pos["ways_title"])}</p><ul class="ways-list">{ways}</ul></div>
 </div></section>
 
-<section class="section sec-midnight" id="divisions"><div class="wrap">
-  {section_head(dv["eyebrow"], dv["title"])}
-  <div class="div-tabs reveal" data-tabs>
-    <div class="div-tablist" role="tablist" aria-label="{e(dv["eyebrow"])}">{tabs}</div>
-    <div class="div-panels">{panels}</div>
-  </div>
-</div></section>
+
 
 <section class="section sec-white"><div class="wrap">
   {section_head(ch["eyebrow"], ch["title"], ch["intro"])}

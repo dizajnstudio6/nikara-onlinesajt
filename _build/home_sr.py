@@ -19,9 +19,10 @@ HOME_SR = {
              ("Predavač i edukator", "Keynote predavanja, radionice, predavanja i edukacija rukovodilaca.")],
   },
   "divisions": {
-    "eyebrow": "Pet poslovnih divizija",
-    "title": "Pet divizija, jedan tim.",
-    "cta": "Pogledajte diviziju",
+    "eyebrow": "Usluge",
+    "title": "Šta nudimo",
+    "intro": "Naš rad je organizovan u pet oblasti. Klijenti angažuju jednu za konkretan projekat ili više njih zajedno kroz dugoročno partnerstvo.",
+    "cta": "Više o oblasti",
   },
   "challenges": {
     "eyebrow": "Poslovni izazovi koje rešavamo",
