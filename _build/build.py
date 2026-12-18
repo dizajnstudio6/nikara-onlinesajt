@@ -411,7 +411,7 @@ def speaking_form(L):
 # ---------------------------------------------------------------- pages
 def build_home(L):
     H, c, f = L["h2"], L["cta"], L["founder"]
-    hero, pos, dv, ch, en, fo, ex, sp, ins = (H[k] for k in ("hero", "position", "divisions", "challenges", "engage", "founder", "experience", "speaking", "insights"))
+    hero, pos, of, ch, en, fo, ex, sp, ins = (H[k] for k in ("hero", "position", "offer", "challenges", "engage", "founder", "experience", "speaking", "insights"))
 
     hf = SITE["photos"].get("hero")
     if hf:
@@ -425,31 +425,37 @@ def build_home(L):
     ways = "".join(f'<li><span class="num">{i:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(pos["ways"], 1))
     pos_text = "".join(f"<p>{e(x)}</p>" for x in pos["text"])
 
-    tabs, panels = "", ""
-    for i, d in enumerate(L["divisions"], 1):
-        sel = "true" if i == 1 else "false"
-        tabs += (f'<button class="div-tab" type="button" role="tab" id="tab-{d["slug"]}" aria-controls="panel-{d["slug"]}" aria-selected="{sel}"'
-                 f'{"" if i == 1 else " tabindex=\"-1\""}><span class="num">{i:02d}</span>{e(d["name"])}</button>')
-        svc = "".join(f"<li>{e(x)}</li>" for x in d["services"])
-        href = u(L, "/expertise/" + d["slug"] + "/")
-        panels += f'''<article class="div-panel" role="tabpanel" id="panel-{d["slug"]}" aria-labelledby="tab-{d["slug"]}">
-  <span class="big-num" aria-hidden="true">{i:02d}</span>
-  <span class="num">{e(L["ui"]["division"])} {i:02d}</span>
-  <h3>{e(d["name"])}</h3><p class="tagline">{e(d["tagline"])}</p>
-  <p>{e(d["intro"][0])}</p>
-  <ul class="div-services">{svc}</ul>
-  {btn(dv["cta"], href, "gold")}
-</article>'''
-
-    svc_rows = ""
-    for d in L["divisions"]:
-        items = "".join(f"<li>{e(x)}</li>" for x in d["services"])
-        href = u(L, "/expertise/" + d["slug"] + "/")
-        svc_rows += f'''<article class="svc reveal" id="svc-{d["slug"]}">
-  <div class="svc-head"><h3><a href="{href}">{e(d["name"])}</a></h3><p class="svc-tag">{e(d["tagline"])}</p><p>{e(d["intro"][0])}</p>
-  {arrow_link(f'{dv["cta"]}: {d["name"]}' if L["lang"] == "sr" else f'{dv["cta"]} {d["name"]}', href)}</div>
-  <ul class="svc-list">{items}</ul>
-</article>'''
+    divs = {d["slug"]: (i, d) for i, d in enumerate(L["divisions"], 1)}
+    _, lead = divs["executive-leadership"]
+    types = "".join(f'<li><h4>{e(t)}</h4><p>{e(x)}</p></li>' for t, x in of["types"])
+    takes = "".join(f"<li>{e(t)}</li>" for t in of["takes"])
+    tiles = ""
+    for slug in ("business-growth", "brand-creative", "marketing-communications", "executive-education"):
+        i, d = divs[slug]
+        head, line = of["grid"][slug]
+        tiles += f'''<a class="tile reveal" id="svc-{slug}" href="{u(L, "/expertise/" + slug + "/")}">
+  <span class="tile-label">{i:02d} / {e(d["name"])}</span>
+  <span class="tile-img"><img src="/assets/img/div-{slug}.jpg" alt="{e(of["img_alt"][slug])}" loading="lazy" width="1200" height="750"></span>
+  <span class="tile-head">{e(head)}</span>
+  <span class="tile-text">{e(line)}</span>
+  <span class="tile-go" aria-hidden="true">↗</span>
+</a>'''
+    offer_html = f'''<section class="offer" id="services">
+  <div class="wrap offer-intro reveal"><p class="eyebrow">{e(of["eyebrow"])}</p><h2>{e(of["title"])}</h2><p class="offer-statement">{e(of["statement"])}</p></div>
+  <div class="flagship" id="svc-executive-leadership"><div class="wrap flag-grid">
+    <div class="flag-main reveal">
+      <span class="tile-label">01 / {e(lead["name"])}</span>
+      <h3>{e(of["flag_head"])}</h3>
+      <p class="flag-text">{e(of["flag_text"])}</p>
+      <h4 class="takes-title">{e(of["takes_title"])}</h4>
+      <ul class="takes">{takes}</ul>
+      <a class="flag-cta" href="{u(L, "/expertise/executive-leadership/")}">{e(of["flag_cta"])} <span aria-hidden="true">↗</span></a>
+    </div>
+    <ul class="flag-types reveal">{types}</ul>
+  </div></div>
+  <div class="wrap"><div class="tiles">{tiles}</div>
+  <p class="offer-closing reveal">{e(of["closing"])}</p></div>
+</section>'''
     chs = ""
     for i, (t, how, caps) in enumerate(ch["items"], 1):
         links = "".join(f'<a href="{u(L, p)}">{e(n)}</a>' for n, p in caps)
@@ -491,10 +497,7 @@ def build_home(L):
 </section>
 <nav class="div-bar" aria-label="{e(hero["divisions_label"])}"><ul class="wrap">{divbar}</ul></nav>
 
-<section class="section sec-white services" id="services"><div class="wrap">
-  {section_head(dv["eyebrow"], dv["title"], dv["intro"])}
-  <div class="svc-rows">{svc_rows}</div>
-</div></section>
+{offer_html}
 
 <section class="section"><div class="wrap">
   <div class="position-grid">
