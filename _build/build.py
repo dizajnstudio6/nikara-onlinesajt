@@ -430,7 +430,7 @@ def build_home(L):
     types = "".join(f'<li><h4>{e(t)}</h4><p>{e(x)}</p></li>' for t, x in of["types"])
     takes = "".join(f"<li>{e(t)}</li>" for t in of["takes"])
     tiles = ""
-    for slug in ("business-growth", "brand-creative", "marketing-communications", "executive-education"):
+    for slug in ("business-growth", "brand-creative", "marketing-communications"):
         i, d = divs[slug]
         head, line = of["grid"][slug]
         tiles += f'''<a class="tile reveal" id="svc-{slug}" href="{u(L, "/expertise/" + slug + "/")}">
@@ -440,6 +440,20 @@ def build_home(L):
   <span class="tile-text">{e(line)}</span>
   <span class="tile-go" aria-hidden="true">↗</span>
 </a>'''
+    i5, d5 = divs["executive-education"]
+    spk = of["speaker"]
+    spk_formats = "".join(f"<li>{e(x)}</li>" for x in spk["formats"])
+    speaker_html = f'''<div class="speaker-block reveal" id="svc-executive-education">
+    <a class="speaker-img" href="{u(L, "/speaking/")}"><img src="/assets/img/sara-gacevic-speaking.jpg" alt="{e(of["img_alt"]["executive-education"])}" loading="lazy" width="1400" height="1750"></a>
+    <div class="speaker-copy">
+      <span class="tile-label">{i5:02d} / {e(d5["name"])}</span>
+      <h3>{e(of["grid"]["executive-education"][0])}</h3>
+      <p class="speaker-lead">{e(of["grid"]["executive-education"][1])}</p>
+      <p>{e(spk["text"])}</p>
+      <ul class="speaker-formats">{spk_formats}</ul>
+      <div class="actions">{btn(spk["cta"], u(L, "/speaking/") + "#book", "sand", "offer_book_speaker")}<a class="link-arrow" href="{u(L, "/speaking/")}">{e(spk["more"])}<span aria-hidden="true">→</span></a></div>
+    </div>
+  </div>'''
     offer_html = f'''<section class="offer" id="services">
   <div class="wrap offer-intro reveal"><p class="eyebrow">{e(of["eyebrow"])}</p><h2>{e(of["title"])}</h2><p class="offer-statement">{e(of["statement"])}</p></div>
   <div class="flagship" id="svc-executive-leadership"><div class="wrap flag-grid">
@@ -454,6 +468,7 @@ def build_home(L):
     <ul class="flag-types reveal">{types}</ul>
   </div></div>
   <div class="wrap"><div class="tiles">{tiles}</div>
+  {speaker_html}
   <p class="offer-closing reveal">{e(of["closing"])}</p></div>
 </section>'''
     chs = ""

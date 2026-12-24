@@ -39,6 +39,9 @@ HOME_EN = {
                 "brand-creative": "NIKARA Advisory brand stationery",
                 "marketing-communications": "Map of global connections",
                 "executive-education": "Sara Gačević speaking on stage at AMWC"},
+    "speaker": {"text": "Book Sara as a keynote speaker, conference panelist, workshop leader or guest lecturer. Every session is prepared for your audience and objectives, online or in person.",
+                "formats": ["Keynotes", "Conferences & panels", "Corporate workshops", "University lectures", "Executive education"],
+                "cta": "Book Sara as a Speaker", "more": "Speaking topics and formats"},
     "closing": "We are not simply consultants who tell businesses what to do. We are strategic operating partners who help make it happen.",
   },
   "challenges": {

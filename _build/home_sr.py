@@ -39,6 +39,9 @@ HOME_SR = {
                 "brand-creative": "Poslovni materijali brenda NIKARA Advisory",
                 "marketing-communications": "Mapa globalnih veza",
                 "executive-education": "Sara Gačević drži predavanje na AMWC bini"},
+    "speaker": {"text": "Rezervišite Saru kao keynote predavača, panelistu na konferenciji, voditeljku radionice ili gostujućeg predavača. Svako predavanje se priprema za vašu publiku i ciljeve, onlajn ili uživo.",
+                "formats": ["Keynote predavanja", "Konferencije i paneli", "Korporativne radionice", "Predavanja na univerzitetima", "Edukacija rukovodilaca"],
+                "cta": "Rezervišite Saru kao predavača", "more": "Teme i formati predavanja"},
     "closing": "Nismo samo konsultanti koji kompanijama govore šta da rade. Mi smo strateški operativni partneri koji pomažu da se to ostvari.",
   },
   "challenges": {
