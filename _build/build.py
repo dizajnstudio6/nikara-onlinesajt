@@ -35,7 +35,7 @@ SITE = {
     "form_endpoint": "",
     # Authentic photos of Sara: put files in assets/img/ and set the names, e.g. "sara-hero.jpg".
     # While empty, a clearly labelled placeholder is shown.
-    "photos": {"hero": "sara-gacevic-hero.jpg", "founder": "sara-gacevic-portrait.jpg", "speaking": "sara-gacevic-speaking-close.jpg"},
+    "photos": {"hero": "sara-gacevic-hero-cutout.png", "founder": "sara-gacevic-founder-page.jpg", "speaking": "sara-gacevic-speaking-close.jpg"},
     "credit": ("Design Studio RS", "https://dizajnstudiors.com"),
 }
 EMAIL_PH = "[[Contact email to be confirmed]]"
@@ -540,9 +540,8 @@ def build_home(L):
   {model_cards(L, compact=True)}
 </div></section>
 
-<section class="section founder-lite"><div class="wrap fl-grid">
-  {photo(L, "founder", "reveal")}
-  <div class="reveal">
+<section class="section founder-lite"><div class="wrap">
+  <div class="reveal fl-text">
     <p class="eyebrow">{e(fo["eyebrow"])}</p>
     <h2>{e(fo["title"])}</h2>
     <p class="lead">{e(fo["lead"])}</p>
@@ -646,7 +645,7 @@ def build_founder(L):
     areas = "".join(f"<li>{e(x)}</li>" for x in f["areas"])
     li_attrs = ' rel="noopener" target="_blank"' if SITE["linkedin"] else ""
     body = f'''<section class="founder-hero"><div class="wrap founder-grid">
-  <figure class="photo large reveal"><img src="/assets/img/sara-gacevic-portrait.jpg" alt="{e(f["name"])} — {e(f["role"])}" loading="eager"></figure>
+  <figure class="photo large reveal"><img src="/assets/img/sara-gacevic-founder-page.jpg" alt="{e(f["name"])} — {e(f["role"])}" loading="eager"></figure>
   <div class="reveal">
     <p class="eyebrow">{e(p["eyebrow"])}</p>
     <h1>{e(f["name"])}</h1>

@@ -693,3 +693,4 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-sh
 .speaker-strip a:nth-child(3) img{object-position:70% 30%}
 .speaker-strip a:nth-child(4) img{object-position:68% 25%}
 @media (max-width:640px){.speaker-strip{grid-template-columns:1fr 1fr}}
+.fl-text{max-width:46rem}
