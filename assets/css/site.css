@@ -632,3 +632,9 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-sh
 .wide-photo{margin:0 0 clamp(2.5rem,5vw,4rem);aspect-ratio:21/9;overflow:hidden;background:var(--navy)}
 .wide-photo img{width:100%;height:100%;object-fit:cover;object-position:60% 12%}
 @media (max-width:640px){.wide-photo{aspect-ratio:4/3}}
+.photo-pair{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(.8rem,1.5vw,1.2rem);margin:0 0 clamp(2.5rem,5vw,4rem);height:clamp(320px,36vw,520px)}
+.photo-pair figure{margin:0;overflow:hidden;background:var(--navy)}
+.photo-pair img{width:100%;height:100%;object-fit:cover}
+.photo-pair figure:last-child img{object-position:60% 12%}
+.photo-pair figure:first-child img{object-position:55% 55%}
+@media (max-width:640px){.photo-pair{grid-template-columns:1fr;height:auto}.photo-pair figure{aspect-ratio:4/3}}

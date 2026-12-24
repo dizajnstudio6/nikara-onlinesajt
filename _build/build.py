@@ -49,6 +49,7 @@ ICONS = {
     "executive-education": _SVG.format('<path d="M16 7 3 13l13 6 13-6-13-6Z"/><path d="M9 16v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6M27 14v7"/>'),
 }
 
+SCREEN_ALT = {"en": "Sara Gačević on the main screen during a conference keynote", "sr": "Sara Gačević na velikom ekranu tokom predavanja na konferenciji"}
 WORKSHOP_ALT = {"en": "Sara Gačević leading a corporate workshop", "sr": "Sara Gačević vodi korporativnu radionicu"}
 
 LANGS = [EN, SR]
@@ -713,7 +714,10 @@ def build_speaking(L):
   <ol class="topic-grid">{topics}</ol>
 </div></section>
 <section class="section section-tint"><div class="wrap">
-  <figure class="wide-photo reveal"><img src="/assets/img/sara-gacevic-workshop.jpg" alt="{e(WORKSHOP_ALT[L["lang"]])}" loading="lazy" width="1536" height="1024"></figure>
+  <div class="photo-pair reveal">
+    <figure><img src="/assets/img/sara-gacevic-conference-screen.jpg" alt="{e(SCREEN_ALT[L["lang"]])}" loading="lazy" width="1085" height="1060"></figure>
+    <figure><img src="/assets/img/sara-gacevic-workshop.jpg" alt="{e(WORKSHOP_ALT[L["lang"]])}" loading="lazy" width="1536" height="1024"></figure>
+  </div>
 </div><div class="wrap split">
   <div class="reveal"><h2>{e(p["custom_title"])}</h2>{custom}</div>
   <div class="reveal"><h3 class="list-title">{e(p["formats_title"])}</h3><ul class="plain-list cols-2">{formats}</ul>
