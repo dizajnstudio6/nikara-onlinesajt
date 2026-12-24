@@ -418,7 +418,8 @@ def build_home(L):
 
     hf = SITE["photos"].get("hero")
     if hf:
-        hero_bg = f'<div class="hero-bg"><img src="/assets/img/{hf}" alt="{e(f["name"])} — {e(f["role"])}" fetchpriority="high"></div>'
+        hero_bg = (f'<div class="hero-bg hero-cutout"><picture><source srcset="/assets/img/sara-gacevic-hero-cutout.webp" type="image/webp">'
+                   f'<img src="/assets/img/sara-gacevic-hero-cutout.png" alt="{e(f["name"])} — {e(f["role"])}" width="1143" height="990" fetchpriority="high"></picture></div>')
     else:  # PLACEHOLDER until an authentic hero photo of Sara is provided
         hero_bg = (f'<div class="hero-bg hero-bg-ph" data-placeholder="photo-hero"><figure>'
                    f'<img class="ph-mark" src="/assets/img/mark-light.png" alt="" width="161" height="144">'
@@ -505,12 +506,13 @@ def build_home(L):
       <h1 class="reveal"><span>{e(hero["h1a"])}</span> <em>{e(hero["h1b"])}</em></h1>
       <p class="hero-desc reveal">{e(hero["desc"])}</p>
       <div class="actions reveal">{btn(hero["cta1"], u(L, "/expertise/"), "sand", "hero_expertise")}{btn(hero["cta2"], contact_url(L), "ghost-light", "hero_talk")}</div>
-    </div>
-    <aside class="hero-name reveal">
+      <aside class="hero-name reveal">
       <p class="hn-name">{e(f["name"])}</p>
       <p class="hn-role">{e(f["role"])}</p>
       <p class="hn-pos">{e(f["positioning"])}</p>
     </aside>
+    </div>
+
   </div>
 </section>
 <nav class="div-bar" aria-label="{e(hero["divisions_label"])}"><ul class="wrap">{divbar}</ul></nav>
