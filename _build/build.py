@@ -35,7 +35,7 @@ SITE = {
     "form_endpoint": "",
     # Authentic photos of Sara: put files in assets/img/ and set the names, e.g. "sara-hero.jpg".
     # While empty, a clearly labelled placeholder is shown.
-    "photos": {"hero": "sara-gacevic-hero.jpg", "founder": "sara-gacevic-portrait.jpg", "speaking": "sara-gacevic-speaking.jpg"},
+    "photos": {"hero": "sara-gacevic-hero.jpg", "founder": "sara-gacevic-portrait.jpg", "speaking": "sara-gacevic-speaking-close.jpg"},
     "credit": ("Design Studio RS", "https://dizajnstudiors.com"),
 }
 EMAIL_PH = "[[Contact email to be confirmed]]"
