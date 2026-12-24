@@ -49,6 +49,7 @@ ICONS = {
     "executive-education": _SVG.format('<path d="M16 7 3 13l13 6 13-6-13-6Z"/><path d="M9 16v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6M27 14v7"/>'),
 }
 
+PANEL_ALT = {"en": "Sara Gačević answering questions during a panel discussion", "sr": "Sara Gačević odgovara na pitanja tokom panel diskusije"}
 SCREEN_ALT = {"en": "Sara Gačević on the main screen during a conference keynote", "sr": "Sara Gačević na velikom ekranu tokom predavanja na konferenciji"}
 WORKSHOP_ALT = {"en": "Sara Gačević leading a corporate workshop", "sr": "Sara Gačević vodi korporativnu radionicu"}
 
@@ -716,6 +717,7 @@ def build_speaking(L):
 <section class="section section-tint"><div class="wrap">
   <div class="photo-pair reveal">
     <figure><img src="/assets/img/sara-gacevic-conference-screen.jpg" alt="{e(SCREEN_ALT[L["lang"]])}" loading="lazy" width="1085" height="1060"></figure>
+    <figure><img src="/assets/img/sara-gacevic-panel.jpg" alt="{e(PANEL_ALT[L["lang"]])}" loading="lazy" width="1221" height="1288"></figure>
     <figure><img src="/assets/img/sara-gacevic-workshop.jpg" alt="{e(WORKSHOP_ALT[L["lang"]])}" loading="lazy" width="1536" height="1024"></figure>
   </div>
 </div><div class="wrap split">
