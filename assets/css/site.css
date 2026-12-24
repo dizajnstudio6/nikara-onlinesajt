@@ -684,3 +684,12 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-sh
 .fl-grid .lead{max-width:38rem;color:var(--text)}
 @media (max-width:900px){.founder-grid,.fl-grid,.page-hero.has-photo .wrap{grid-template-columns:1fr}.page-hero.has-photo .photo{justify-self:start;max-width:300px}.fl-grid .photo{max-width:280px}.ch-list{grid-template-columns:1fr}}
 @media (max-width:640px){.hero-cutout picture{width:auto}}
+.speaker-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.6rem,1.2vw,1rem);margin-top:clamp(.6rem,1.2vw,1rem)}
+.speaker-strip a{display:block;overflow:hidden;aspect-ratio:1/1;background:var(--navy)}
+.speaker-strip img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.speaker-strip a:hover img{transform:scale(1.04)}
+.speaker-strip a:nth-child(1) img{object-position:55% 60%}
+.speaker-strip a:nth-child(2) img{object-position:40% 15%}
+.speaker-strip a:nth-child(3) img{object-position:70% 30%}
+.speaker-strip a:nth-child(4) img{object-position:68% 25%}
+@media (max-width:640px){.speaker-strip{grid-template-columns:1fr 1fr}}

@@ -478,6 +478,12 @@ def build_home(L):
   </div></div>
   <div class="wrap"><div class="tiles">{tiles}</div>
   {speaker_html}
+  <div class="speaker-strip reveal">
+    <a href="{u(L, "/speaking/")}"><img src="/assets/img/sara-gacevic-conference-screen.jpg" alt="{e(SCREEN_ALT[L["lang"]])}" loading="lazy" width="1085" height="1060"></a>
+    <a href="{u(L, "/speaking/")}"><img src="/assets/img/sara-gacevic-speaking-close.jpg" alt="{e(of["img_alt"]["executive-education"])}" loading="lazy" width="1115" height="1393"></a>
+    <a href="{u(L, "/speaking/")}"><img src="/assets/img/sara-gacevic-panel.jpg" alt="{e(PANEL_ALT[L["lang"]])}" loading="lazy" width="1221" height="1288"></a>
+    <a href="{u(L, "/speaking/")}"><img src="/assets/img/sara-gacevic-workshop.jpg" alt="{e(WORKSHOP_ALT[L["lang"]])}" loading="lazy" width="1536" height="1024"></a>
+  </div>
   <p class="offer-closing reveal">{e(of["closing"])}</p></div>
 </section>'''
     chs = ""
