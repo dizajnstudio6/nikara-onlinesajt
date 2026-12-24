@@ -49,6 +49,8 @@ ICONS = {
     "executive-education": _SVG.format('<path d="M16 7 3 13l13 6 13-6-13-6Z"/><path d="M9 16v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6M27 14v7"/>'),
 }
 
+WORKSHOP_ALT = {"en": "Sara Gačević leading a corporate workshop", "sr": "Sara Gačević vodi korporativnu radionicu"}
+
 LANGS = [EN, SR]
 OTHER = {"en": SR, "sr": EN}
 
@@ -623,7 +625,7 @@ def build_expertise(L):
             ctas = btn(L["cta"]["speaking"], u(L, "/speaking/") + "#book", "primary") + arrow_link(L["nav"]["speaking"], u(L, "/speaking/"))
         else:
             ctas = btn(L["cta"]["objectives"], contact_url(L, d["inquiry"]), "primary") + arrow_link(L["nav"]["engagement"], u(L, "/engagement-models/"))
-        body = f'''{page_hero(f'{L["ui"]["division"]} {i:02d}', d["name"], d["tagline"], cls="division-hero", after=f'<span class="big-num" aria-hidden="true">{i:02d}</span>')}
+        body = f'''{page_hero(f'{L["ui"]["division"]} {i:02d}', d["name"], d["tagline"], cls="division-hero", after=f'<span class="big-num" aria-hidden="true">{i:02d}</span>', photo_html=(f'<figure class="photo reveal"><img src="/assets/img/sara-gacevic-workshop-portrait.jpg" alt="{e(WORKSHOP_ALT[L["lang"]])}" loading="eager"></figure>' if d["slug"] == "executive-education" else ""))}
 <section class="section"><div class="wrap split">
   <div class="reveal prose">{intro}<div class="actions">{ctas}</div></div>
   <div class="reveal"><h2 class="list-title">{e(L["ui"]["services"])}</h2><ol class="service-rows">{svc}</ol></div>
@@ -710,7 +712,9 @@ def build_speaking(L):
   {section_head(None, p["topics_title"])}
   <ol class="topic-grid">{topics}</ol>
 </div></section>
-<section class="section section-tint"><div class="wrap split">
+<section class="section section-tint"><div class="wrap">
+  <figure class="wide-photo reveal"><img src="/assets/img/sara-gacevic-workshop.jpg" alt="{e(WORKSHOP_ALT[L["lang"]])}" loading="lazy" width="1536" height="1024"></figure>
+</div><div class="wrap split">
   <div class="reveal"><h2>{e(p["custom_title"])}</h2>{custom}</div>
   <div class="reveal"><h3 class="list-title">{e(p["formats_title"])}</h3><ul class="plain-list cols-2">{formats}</ul>
   <h3 class="list-title">{e(p["reach_title"])}</h3><p>{e(p["reach_text"])}</p></div>
