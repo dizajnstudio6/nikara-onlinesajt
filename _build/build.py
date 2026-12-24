@@ -275,7 +275,7 @@ def divisions_index(L):
     return f'<ol class="division-index">{rows}</ol>'
 
 
-def model_cards(L, detailed=False):
+def model_cards(L, detailed=False, compact=False):
     out = ""
     for i, m in enumerate(L["models"], 1):
         extra = ""
@@ -283,6 +283,8 @@ def model_cards(L, detailed=False):
             inc = "".join(f"<li>{e(x)}</li>" for x in m["includes"])
             extra = (f'<div class="model-meta"><div><h3 class="meta-h">{e(L["ui"]["suitable_for"])}</h3><p>{e(m["suits"])}</p></div>'
                      f'<div><h3 class="meta-h">{e(L["ui"]["includes"])}</h3><ul class="ticks">{inc}</ul></div></div>')
+        elif compact:
+            extra = ""
         else:
             extra = f'<p class="suits"><strong>{e(L["ui"]["suitable_for"])}:</strong> {e(m["suits"])}</p>'
         href = u(L, "/speaking/") + "#book" if m["inquiry"] == "speaking" else contact_url(L, m["inquiry"])
@@ -294,7 +296,7 @@ def model_cards(L, detailed=False):
         out += f'''<article class="model reveal" id="{m["slug"]}">
   <span class="num">{i:02d}</span>
   <h3>{e(m["name"])}</h3>
-  <p>{e(m["summary"])}</p>
+  <p>{e(m["short"] if compact else m["summary"])}</p>
   {extra}
   {cta}
 </article>'''
@@ -429,6 +431,10 @@ def build_home(L):
     ways = "".join(f'<li><span class="num">{i:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(pos["ways"], 1))
     pos_text = "".join(f"<p>{e(x)}</p>" for x in pos["text"])
 
+    ch_compact = "".join(
+        f'<li class="reveal"><span class="ch-q">{e(t)}</span><span class="ch-a">'
+        + "".join(f'<a href="{u(L, p)}">{e(n)} <span aria-hidden="true">→</span></a>' for n, p in caps) + "</span></li>"
+        for t, _how, caps in ch["items"])
     divs = {d["slug"]: (i, d) for i, d in enumerate(L["divisions"], 1)}
     _, lead = divs["executive-leadership"]
     types = "".join(f'<li><h4>{e(t)}</h4><p>{e(x)}</p></li>' for t, x in of["types"])
@@ -453,7 +459,6 @@ def build_home(L):
       <span class="tile-label">{i5:02d} / {e(d5["name"])}</span>
       <h3>{e(of["grid"]["executive-education"][0])}</h3>
       <p class="speaker-lead">{e(of["grid"]["executive-education"][1])}</p>
-      <p>{e(spk["text"])}</p>
       <ul class="speaker-formats">{spk_formats}</ul>
       <div class="actions">{btn(spk["cta"], u(L, "/speaking/") + "#book", "sand", "offer_book_speaker")}<a class="link-arrow" href="{u(L, "/speaking/")}">{e(spk["more"])}<span aria-hidden="true">→</span></a></div>
     </div>
@@ -519,64 +524,24 @@ def build_home(L):
 
 {offer_html}
 
-<section class="section"><div class="wrap">
-  <div class="position-grid">
-    <div class="reveal"><p class="eyebrow">{e(pos["eyebrow"])}</p><h2>{e(pos["title"])}</h2></div>
-    <div class="position-text reveal">{pos_text}{arrow_link(L["nav"]["about"], u(L, "/about/"))}</div>
-  </div>
-  <div class="ways reveal"><p class="ways-title">{e(pos["ways_title"])}</p><ul class="ways-list">{ways}</ul></div>
-</div></section>
-
-
-
 <section class="section sec-white"><div class="wrap">
-  {section_head(ch["eyebrow"], ch["title"], ch["intro"])}
-  <ol class="challenges">{chs}</ol>
+  {section_head(ch["eyebrow"], ch["title"])}
+  <ul class="ch-list">{ch_compact}</ul>
 </div></section>
 
 <section class="section sec-charcoal"><div class="wrap">
   {section_head(en["eyebrow"], en["title"], en["intro"])}
-  {model_cards(L)}
+  {model_cards(L, compact=True)}
 </div></section>
 
-<section class="founder-split">
+<section class="section founder-lite"><div class="wrap fl-grid">
   {photo(L, "founder", "reveal")}
-  <div class="founder-copy reveal">
+  <div class="reveal">
     <p class="eyebrow">{e(fo["eyebrow"])}</p>
     <h2>{e(fo["title"])}</h2>
     <p class="lead">{e(fo["lead"])}</p>
-    <ul class="fpoints">{fpoints}</ul>
-    <div class="team-box"><h3>{e(fo["team_title"])}</h3><p>{e(fo["team_text"])}</p></div>
     <div class="actions">{btn(fo["cta1"], u(L, "/founder/"), "primary")}{btn(fo["cta2"], contact_url(L, "partnership"), "outline")}</div>
   </div>
-</section>
-
-<section class="section sec-navy"><div class="wrap">
-  {section_head(ex["eyebrow"], ex["title"])}
-  <ul class="stats">{stats}</ul>
-  <div class="exp-foot reveal">
-    <div><h3 class="list-title">{e(ex["sectors_title"])}</h3><ul class="chips">{sectors}</ul></div>
-    <div><p class="note">{e(ex["note"])}</p>{arrow_link(ex["cases"], u(L, "/case-studies/"))}</div>
-  </div>
-</div></section>
-
-<section class="speak">
-  {photo(L, "speaking", "reveal")}
-  <div class="speak-copy reveal">
-    <p class="eyebrow">{e(sp["eyebrow"])}</p>
-    <h2>{e(sp["title"])}</h2>
-    <p>{e(sp["text"])}</p>
-    <ul class="speak-formats">{formats}</ul>
-    <h3 class="list-title">{e(sp["topics_title"])}</h3>
-    <ol class="speak-topics">{topics}</ol>
-    <div class="actions">{btn(sp["cta"], u(L, "/speaking/") + "#book", "gold", "home_speaker")}{arrow_link(sp["more"], u(L, "/speaking/"))}</div>
-  </div>
-</section>
-
-<section class="section"><div class="wrap">
-  {section_head(None, ins["title"], ins_intro or None)}
-  {f'<ul class="insight-teasers">{teasers}</ul>' if teasers else ""}
-  <div class="section-foot">{arrow_link(ins["cta"], u(L, "/insights/"))}</div>
 </div></section>
 
 {final_cta(L)}'''
