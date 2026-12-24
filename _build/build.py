@@ -672,7 +672,7 @@ def build_founder(L):
     areas = "".join(f"<li>{e(x)}</li>" for x in f["areas"])
     li_attrs = ' rel="noopener" target="_blank"' if SITE["linkedin"] else ""
     body = f'''<section class="founder-hero"><div class="wrap founder-grid">
-  {portrait(L, "large")}
+  <figure class="photo large reveal"><img src="/assets/img/sara-gacevic-founder-page.jpg" alt="{e(f["name"])} — {e(f["role"])}" loading="eager"></figure>
   <div class="reveal">
     <p class="eyebrow">{e(p["eyebrow"])}</p>
     <h1>{e(f["name"])}</h1>
