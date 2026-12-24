@@ -442,7 +442,7 @@ mark.ph{background:#fff1c9;color:#5b4200;padding:.05em .35em;border:1px dashed #
 .direct p{color:var(--muted)}
 .contact-list li{display:flex;flex-wrap:wrap;gap:.3rem 1rem;padding:.65rem 0;border-top:1px solid var(--line);font-size:.98rem}
 .contact-list span{width:6rem;color:var(--muted);font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding-top:.2rem}
-.qr{width:120px;margin-top:1.6rem;border:1px solid var(--line);background:#fff;padding:6px}
+.qr{width:140px;border:1px solid var(--line);background:#fff;padding:6px}
 .form-section{background:var(--ivory)}
 .inquiry-form{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem 1.5rem;background:var(--white);border-top:3px solid var(--ink);box-shadow:0 30px 60px -40px rgba(19,24,42,.35);padding:clamp(1.6rem,4vw,3rem)}
 .field{display:flex;flex-direction:column;gap:.45rem;min-width:0}

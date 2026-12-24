@@ -27,7 +27,6 @@ SITE = {
     # Sara's direct address, shown on the founder page (NIKARA_FOUNDER_EMAIL).
     "founder_email": os.environ.get("NIKARA_FOUNDER_EMAIL", "").strip(),
     "whatsapp": "+381631933510",
-    "wechat": "+381641420452",
     # TODO: paste Sara's LinkedIn profile URL here, e.g. "https://www.linkedin.com/in/...".
     # While empty, "Connect with Sara" links to the contact form instead.
     "linkedin": "https://www.linkedin.com/in/sara-gacevic-750498351/",
@@ -152,7 +151,7 @@ def footer(L):
       <div class="footer-col"><h2>{e(ui["footer_contact"])}</h2><ul class="contact-list">
         <li>{email_link()}</li>
         <li><a href="https://wa.me/{wa}" rel="noopener" target="_blank">{e(ui["whatsapp"])} · {SITE["whatsapp"]}</a></li>
-        <li><a href="https://www.wechat.com/" class="js-wechat" rel="noopener" target="_blank">{e(ui["wechat"])} · {SITE["wechat"]}</a></li>{li}
+        <li><a href="{u(L, "/contact/")}#wechat">{e(ui["wechat"])} (QR)</a></li>{li}
       </ul>
       {btn(n["cta"], contact_url(L, "partnership"), "light", "footer_consultation")}</div>
     </div>
@@ -785,9 +784,8 @@ def build_contact(L):
       <ul class="contact-list">
         <li><span>{e(ui["email"])}</span>{email_link()}</li>
         <li><span>{e(ui["whatsapp"])}</span><a href="https://wa.me/{wa}" rel="noopener" target="_blank">{SITE["whatsapp"]}</a></li>
-        <li><span>{e(ui["wechat"])}</span><a href="https://www.wechat.com/" class="js-wechat" rel="noopener" target="_blank">{SITE["wechat"]}</a></li>
+        <li id="wechat"><span>{e(ui["wechat"])}</span><img class="qr" src="/assets/wechat-qr.png" alt="WeChat QR code" width="627" height="659" loading="lazy"></li>
       </ul>
-      <img class="qr" src="/assets/wechat-qr.png" alt="WeChat QR code" width="627" height="659" loading="lazy">
     </div>
   </div>
   {business_form(L)}

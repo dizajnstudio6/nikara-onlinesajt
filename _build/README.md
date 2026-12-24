@@ -10,7 +10,7 @@ The site is static HTML hosted on GitHub Pages (domain in `CNAME`). Pages are ge
 Then rebuild from the repository root:
 
 ```
-NIKARA_CONTACT_EMAIL=info@nikaraadvisory.com NIKARA_FOUNDER_EMAIL=sara@nikaraadvisory.com python3 _build/build.py
+NIKARA_CONTACT_EMAIL=sara@nikaraadvisory.com python3 _build/build.py
 ```
 
 The generator writes the English pages to the root, the Serbian pages to `/sr/`, plus `sitemap.xml`, `robots.txt`, `404.html` and `assets/js/config.js`.
