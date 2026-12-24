@@ -419,7 +419,7 @@ def build_home(L):
     hf = SITE["photos"].get("hero")
     if hf:
         hero_bg = (f'<div class="hero-bg hero-cutout"><picture><source srcset="/assets/img/sara-gacevic-hero-cutout.webp" type="image/webp">'
-                   f'<img src="/assets/img/sara-gacevic-hero-cutout.png" alt="{e(f["name"])} — {e(f["role"])}" width="1143" height="990" fetchpriority="high"></picture></div>')
+                   f'<img src="/assets/img/sara-gacevic-hero-cutout.png" alt="{e(f["name"])} — {e(f["role"])}" width="941" height="1086" fetchpriority="high"></picture></div>')
     else:  # PLACEHOLDER until an authentic hero photo of Sara is provided
         hero_bg = (f'<div class="hero-bg hero-bg-ph" data-placeholder="photo-hero"><figure>'
                    f'<img class="ph-mark" src="/assets/img/mark-light.png" alt="" width="161" height="144">'
@@ -675,7 +675,7 @@ def build_founder(L):
     areas = "".join(f"<li>{e(x)}</li>" for x in f["areas"])
     li_attrs = ' rel="noopener" target="_blank"' if SITE["linkedin"] else ""
     body = f'''<section class="founder-hero"><div class="wrap founder-grid">
-  <figure class="photo large reveal"><img src="/assets/img/sara-gacevic-founder-page.jpg" alt="{e(f["name"])} — {e(f["role"])}" loading="eager"></figure>
+  <figure class="photo large reveal"><img src="/assets/img/sara-gacevic-portrait.jpg" alt="{e(f["name"])} — {e(f["role"])}" loading="eager"></figure>
   <div class="reveal">
     <p class="eyebrow">{e(p["eyebrow"])}</p>
     <h1>{e(f["name"])}</h1>

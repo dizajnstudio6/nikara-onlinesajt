@@ -643,7 +643,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);box-sh
 
 /* hero portrait cut out on brand navy */
 .hero{background:var(--navy)}
-.hero-cutout picture{position:absolute;right:max(0rem,calc((100vw - var(--wrap)) / 2 - 5rem));bottom:0;height:84%;display:block}
+.hero-cutout picture{position:absolute;right:max(0rem,calc((100vw - var(--wrap)) / 2 - 1rem));bottom:0;height:90%;display:block}
 .hero-cutout img{position:static!important;max-width:none;width:auto!important;height:100%!important;object-fit:contain;-webkit-mask-image:none!important;mask-image:none!important}
 .hero:has(.hero-cutout) .hero-shade{background:linear-gradient(90deg,var(--navy) 0%,rgba(36,38,53,.6) 40%,rgba(36,38,53,0) 55%)}
 .hero:has(.hero-cutout) .hero-name{text-shadow:none}
